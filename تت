@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خطوط الأثاث | مصمم مخططات الأثاث الصوتي 2D CAD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f3b6f;
+      --navy-dark: #0a284d;
+      --blue: #0284c7;
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .brand-icon img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
+    .brand-title { font-weight: 800; font-size: 1.08rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.76rem; color: #bae6fd; }
+
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ai-badge {
+      font-size: 0.76rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff;
+    }
+    .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .ai-badge.connected .ai-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+    .btn {
+      font-family: inherit; font-weight: 700; font-size: 0.84rem;
+      border: 1px solid transparent; border-radius: 8px; padding: 7px 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.18s ease; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0369a1; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-dark); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover:not(:disabled) { background: #047857; }
+    .btn-light { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-light:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: var(--navy); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+
+    .workspace {
+      display: grid; grid-template-columns: 385px 1fr; gap: 16px;
+      padding: 16px; max-width: 1700px; margin: 0 auto; align-items: start;
+    }
+    @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } }
+
+    .sidebar {
+      background: var(--panel); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border); background: #f8fafc;
+    }
+    .tab-btn {
+      font-family: inherit; font-weight: 700; font-size: 0.88rem;
+      padding: 11px 8px; border: none; background: transparent;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { color: var(--navy); background: #fff; border-bottom-color: var(--blue); }
+    .tab-pane { padding: 14px; display: none; max-height: calc(100vh - 130px); overflow-y: auto; }
+    .tab-pane.active { display: block; }
+
+    .voice-box {
+      background: linear-gradient(180deg, #f0f9ff, #e0f2fe 100%);
+      border: 1px solid #bae6fd; border-radius: 12px;
+      padding: 14px; text-align: center; margin-bottom: 12px;
+    }
+    .mic-btn {
+      width: 66px; height: 66px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff; font-size: 1.65rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+      transition: transform 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mic-btn:hover { transform: scale(1.05); }
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-status { font-size: 0.8rem; font-weight: 700; color: var(--navy); margin-top: 8px; }
+
+    textarea, input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%; font-family: inherit; font-size: 0.85rem;
+      padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; color: var(--text); outline: none;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    textarea { resize: vertical; min-height: 68px; margin-top: 8px; text-align: right; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+    .chip {
+      font-family: inherit; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 8px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #fff; color: var(--navy); cursor: pointer;
+    }
+    .chip:hover { background: #e0f2fe; border-color: var(--blue); }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.81rem; font-weight: 600; margin: 6px 0; cursor: pointer;
+    }
+    .check-row input { width: auto; }
+
+    .ai-feedback {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      font-size: 0.79rem; background: #f8fafc; border: 1px solid #cbd5e1;
+      color: var(--muted); line-height: 1.5; display: none;
+    }
+    .ai-feedback.show { display: block; }
+    .ai-feedback.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .ai-feedback.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+    .section-card {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 11px; margin-top: 11px; background: #f8fafc;
+    }
+    .section-title {
+      font-size: 0.84rem; font-weight: 800; color: var(--navy);
+      margin: 0 0 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    label.field {
+      display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-bottom: 3px;
+    }
+
+    .bay-item {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 8px; margin-bottom: 7px;
+    }
+    .bay-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.77rem; font-weight: 800; color: var(--navy); margin-bottom: 6px;
+    }
+    .sum-pill { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .sum-pill.ok { background: #d1fae5; color: #065f46; }
+    .sum-pill.bad { background: #fee2e2; color: #991b1b; }
+
+    .archive-list {
+      display: flex; flex-direction: column; gap: 9px; margin-top: 10px;
+    }
+    .archive-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: #fff; transition: border-color 0.15s ease;
+    }
+    .archive-card:hover { border-color: var(--blue); }
+    .archive-card h4 { margin: 0 0 4px; font-size: 0.9rem; color: var(--navy); }
+    .archive-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+    .archive-actions { display: flex; gap: 6px; }
+
+    .sheet-panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px;
+      position: sticky; top: 72px;
+    }
+    .sheet-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .sheet-info { font-size: 0.84rem; font-weight: 700; color: var(--navy); }
+    .svg-frame {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+      overflow: auto; display: flex; justify-content: center; padding: 6px;
+    }
+    #blueprintSvg { width: 100%; max-width: 1200px; height: auto; display: block; background: #fff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
+      max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-header {
+      background: var(--navy); color: #fff; padding: 13px 18px;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 800;
+    }
+    .modal-body { padding: 16px 18px; }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .logo-preview {
+      height: 70px; border: 1px dashed var(--border); border-radius: 8px;
+      display: grid; place-items: center; background: #f8fafc; margin-top: 6px; overflow: hidden; padding: 4px;
+    }
+    .logo-preview img { max-height: 60px; max-width: 100%; object-fit: contain; }
+    .hint { font-size: 0.74rem; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--navy-dark); color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      transition: transform 0.25s ease; z-index: 200; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @page { size: A3 landscape; margin: 6mm; }
+    @media print {
+      body { background: #fff; }
+      .topbar, .sidebar, .sheet-toolbar, .toast, .modal-backdrop { display: none !important; }
+      .workspace { display: block; padding: 0; margin: 0; max-width: none; }
+      .sheet-panel { border: none; box-shadow: none; padding: 0; position: static; }
+      .svg-frame { border: none; padding: 0; overflow: visible; }
+      #blueprintSvg { width: 100% !important; max-width: none !important; height: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="topbarLogo"></div>
+      <div>
+        <div class="brand-title" id="topbarCompany">خطوط الأثاث</div>
+        <div class="brand-sub">مصمم مخططات الأثاث الصوتي 2D CAD</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="ai-badge" id="aiStatusBadge" onclick="openSettings()">
+        <span class="ai-dot"></span>
+        <span id="aiStatusText">المحلل المحلي الذكي</span>
+      </button>
+      <button type="button" class="btn btn-light" onclick="openSettings()">⚙️ الشركة والذكاء</button>
+      <button type="button" class="btn btn-ok" onclick="saveCurrentProject()">💾 حفظ المخطط</button>
+      <button type="button" class="btn btn-primary" onclick="exportPNG()">🖼️ تحميل PNG</button>
+      <button type="button" class="btn btn-light" onclick="exportSVG()">📐 SVG</button>
+      <button type="button" class="btn btn-light" onclick="window.print()">🖨️ طباعة / PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabBtnStudio" onclick="switchTab('studio')">🎙️ استوديو الرسم</button>
+        <button type="button" class="tab-btn" id="tabBtnArchive" onclick="switchTab('archive')">🗂️ المحفوظات (<span id="archiveCount">0</span>)</button>
+      </div>
+
+      <section class="tab-pane active" id="tabStudio">
+        <div class="voice-box">
+          <button type="button" class="mic-btn" id="btnMic" title="اضغط للتحدث وإعطاء أمر الرسم">🎤</button>
+          <div class="mic-status" id="micStatus">اضغط الميكروفون أو اكتب وصف الأثاث بالمقاسات</div>
+
+          <textarea id="commandInput" placeholder="مثال: ارسم خزانة مطبخ عرض 300 عمق 60 مع حوض غسيل وفرن وأدراج وثلاجة وإضاءة LED"></textarea>
+
+          <label class="check-row">
+            <input type="checkbox" id="chkEditCurrent" />
+            <span>تعديل المخطط المعروض حالياً (بدل رسم جديد)</span>
+          </label>
+
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <button type="button" class="btn btn-navy" id="btnRunCommand" style="flex:1;" onclick="processCommand()">
+              ✨ رسم المخطط بالذكاء الاصطناعي
+            </button>
+          </div>
+
+          <div class="chips">
+            <button type="button" class="chip" onclick="useExample('خزانة مطبخ عرض 300 عمق 60 مع حوض غسيل وفرن وأدراج وخزانة ثلاجة وإضاءة LED')">مطبخ 300 سم</button>
+            <button type="button" class="chip" onclick="useExample('خزانة ملابس حرف L ضلع 240 وضلع 180 ارتفاع 240 عمق 60 مع تعليق وأدراج وإضاءة LED')">خزانة حرف L</button>
+            <button type="button" class="chip" onclick="useExample('خزانة ملابس عرض 300 ارتفاع 240 عمق 60 بأربعة أقسام ورفوف وتعليق وأدراج وإضاءة LED')">خزانة 300×240</button>
+            <button type="button" class="chip" onclick="useExample('طاولة طعام عرض 200 عمق 95 ارتفاع 75 من خشب السنديان')">طاولة 200×95</button>
+            <button type="button" class="chip" onclick="useExample('كرسي طعام عرض 48 عمق 50 ارتفاع 90 خشب طبيعي')">كرسي 48×90</button>
+            <button type="button" class="chip" onclick="useExample('وحدة تلفاز عرض 220 ارتفاع 55 عمق 45 بأدراج ورف مفتوح')">وحدة تلفاز</button>
+          </div>
+
+          <div class="ai-feedback" id="aiFeedback"></div>
+        </div>
+
+        <div class="section-card">
+          <h3 class="section-title">📐 ضبط المقاسات يدوياً (مباشر)</h3>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field">نوع القطعة</label>
+              <select id="inpType" onchange="onTypeChange()">
+                <option value="wardrobe">خزانة ملابس</option>
+                <option value="l_wardrobe">خزانة ملابس حرف L</option>
+                <option value="kitchen">خزانة مطبخ (علوية وسفلية)</option>
+                <option value="cabinet">وحدة تخزين / تلفاز</option>
+                <option value="table">طاولة / مكتب</option>
+                <option value="chair">كرسي</option>
+              </select>
+            </div>
+            <div>
+              <label class="field">رقم اللوحة</label>
+              <input type="text" id="inpDrawingNo" oninput="syncManual()" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label class="field">عنوان المخطط</label>
+            <input type="text" id="inpTitle" oninput="syncManual()" />
+          </div>
+
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div>
+              <label class="field" id="lblWidth">العرض (سم)</label>
+              <input type="number" id="inpWidth" min="30" max="800" oninput="syncManual()" />
+            </div>
+            <div>
+              <label class="field">الارتفاع (سم)</label>
+              <input type="number" id="inpHeight" min="30" max="400" oninput="syncManual('height')" />
+            </div>
+            <div>
+              <label class="field" id="lblDepth">العمق (سم)</label>
+              <input type="number" id="inpDepth" min="20" max="200" oninput="syncManual()" />
+            </div>
+          </div>
+
+          <!-- L-Wardrobe Extra Arm -->
+          <div id="widthBWrap" style="margin-bottom:8px; display:none;">
+            <label class="field">عرض الضلع الجانبي (ب) شامل الركن (سم)</label>
+            <input type="number" id="inpWidthB" min="110" max="600" oninput="syncManual()" />
+            <div class="hint">يُخصم عمق الركن تلقائياً من الضلعين لمنع تداخل الوحدات.</div>
+          </div>
+
+          <!-- Kitchen Vertical Breakdown -->
+          <div id="kitchenFieldsWrap" style="display:none; margin-bottom:8px; padding:8px; border-radius:8px; background:#fff; border:1px dashed #93c5fd;">
+            <div class="grid-3" style="margin-bottom:6px;">
+              <div>
+                <label class="field">السفلي (سم)</label>
+                <input type="number" id="inpLowerHeight" min="70" max="110" oninput="syncManual('kitchenPart')" />
+              </div>
+              <div>
+                <label class="field">فراغ البلاط</label>
+                <input type="number" id="inpBacksplashHeight" min="40" max="90" oninput="syncManual('kitchenPart')" />
+              </div>
+              <div>
+                <label class="field">العلوي (سم)</label>
+                <input type="number" id="inpUpperHeight" min="40" max="120" oninput="syncManual('kitchenPart')" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field">عمق العلوي (سم)</label>
+                <input type="number" id="inpUpperDepth" min="25" max="55" oninput="syncManual()" />
+              </div>
+              <div>
+                <label class="field">سمك الرخام (سم)</label>
+                <input type="number" id="inpCounterThick" step="0.5" min="2" max="10" oninput="syncManual()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field">نوع المادة / الخشب</label>
+              <input type="text" id="inpMaterial" oninput="syncManual()" />
+            </div>
+            <div>
+              <label class="field">سمك اللوح (سم)</label>
+              <input type="number" id="inpBoardThick" step="0.1" min="0.8" max="8" oninput="syncManual()" />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; flex-wrap:wrap;">
+            <label class="check-row"><input type="checkbox" id="inpLed" onchange="syncManual()" /><span>إضاءة LED داخلية / تحت العلوي</span></label>
+            <label class="check-row"><input type="checkbox" id="inpSoftClose" onchange="syncManual()" /><span>مفصلات إغلاق هادي</span></label>
+            <label class="check-row" id="tableDrawersWrap" style="display:none;"><input type="checkbox" id="inpHasPedestal" onchange="syncManual()" /><span>أدراج مكتب جانبية</span></label>
+          </div>
+        </div>
+
+        <!-- Primary Bay Editor (Wardrobe / Cabinet / Kitchen / L-Wardrobe Arm A) -->
+        <div class="section-card" id="baysCard">
+          <div class="section-title">
+            <span id="baysCardTitle">🧩 تقسيمات الداخل</span>
+            <span class="sum-pill ok" id="baySumBadge">300 / 300 سم</span>
+          </div>
+          <div id="baysEditor"></div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="addBay('A')">+ إضافة قسم</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="autoBalanceBays('A')">⚖️ موازنة دقيقة</button>
+          </div>
+        </div>
+
+        <!-- Secondary Bay Editor (L-Wardrobe Arm B) -->
+        <div class="section-card" id="baysBCard" style="display:none;">
+          <div class="section-title">
+            <span>🧩 تقسيمات الضلع (ب) بعد الركن</span>
+            <span class="sum-pill ok" id="bayBSumBadge">120 / 120 سم</span>
+          </div>
+          <div id="baysBEditor"></div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="addBay('B')">+ إضافة قسم</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="autoBalanceBays('B')">⚖️ موازنة دقيقة</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="tabArchive">
+        <input type="text" id="archiveSearch" placeholder="ابحث باسم المخطط أو المقاس..." oninput="renderArchive()" />
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="exportBackupJSON()">⬇️ نسخ احتياطي JSON</button>
+          <label class="btn btn-outline btn-sm" style="flex:1; margin:0; cursor:pointer;">
+            ⬆️ استيراد JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+        <div class="archive-list" id="archiveList"></div>
+      </section>
+    </aside>
+
+    <section class="sheet-panel">
+      <div class="sheet-toolbar">
+        <div class="sheet-info" id="sheetSummary">خزانة ملابس — 300 × 240 × 60 سم</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="newBlankDrawing()">📄 مخطط جديد</button>
+          <button type="button" class="btn btn-ok btn-sm" onclick="saveCurrentProject()">💾 حفظ</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportPNG()">🖼️ PNG عالي الدقة</button>
+        </div>
+      </div>
+
+      <div class="svg-frame">
+        <svg id="blueprintSvg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 848" width="1200" height="848"></svg>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>إعدادات الشركة والذكاء الاصطناعي (Gemini)</span>
+        <button type="button" class="btn btn-light btn-sm" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="modal-body">
+        <h4 style="margin:0 0 10px; color:var(--navy);">🏢 بيانات الشركة (تظهر في جميع المخططات)</h4>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field">اسم الشركة</label>
+            <input type="text" id="setCompanyName" />
+          </div>
+          <div>
+            <label class="field">رقم الهاتف / التواصل (اختياري)</label>
+            <input type="text" id="setPhone" placeholder="مثال: 17000000" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field">الشعار اللفظي (Tagline)</label>
+          <input type="text" id="setTagline" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="field">رفع صورة شعار الشركة (PNG/JPG)</label>
+          <input type="file" id="setLogoFile" accept="image/*" onchange="handleLogoUpload(event)" />
+          <div class="logo-preview" id="logoPreviewBox"><span class="hint">يُستخدم الشعار الهندسي الافتراضي لـ خطوط الأثاث</span></div>
+          <div style="margin-top:6px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearLogo()">إزالة الشعار المرفوع</button>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+        <h4 style="margin:0 0 10px; color:var(--navy);">🤖 إعدادات الذكاء الاصطناعي (Google AI Studio)</h4>
+        <div style="margin-bottom:10px;">
+          <label class="field">مفتاح Gemini API</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="setApiKey" placeholder="AIza..." />
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleKeyVis()">إظهار</button>
+          </div>
+          <div class="hint">يُحفظ المفتاح داخل متصفحك فقط ولا يُرسل لأي جهة عدا واجهة Google Gemini الرسمية.</div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field">نموذج Gemini</label>
+            <input type="text" id="setModel" placeholder="gemini-2.5-flash" />
+          </div>
+          <div>
+            <label class="field">لهجة الميكروفون</label>
+            <select id="setVoiceLang">
+              <option value="ar-BH">العربية (البحرين)</option>
+              <option value="ar-SA">العربية (السعودية)</option>
+              <option value="ar-AE">العربية (الإمارات)</option>
+              <option value="ar-KW">العربية (الكويت)</option>
+              <option value="ar-EG">العربية (مصر)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeSettings()">إلغاء</button>
+        <button type="button" class="btn btn-navy" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ======================== STORAGE & DEFAULTS ======================== */
+    const SETTINGS_KEY = 'khutoot_cad_settings_v1';
+    const PROJECTS_KEY = 'khutoot_cad_projects_v1';
+    const FONT_STACK = "Cairo, 'Segoe UI', Tahoma, Arial, sans-serif";
+
+    const DEFAULT_SETTINGS = {
+      companyName: 'خطوط الأثاث',
+      tagline: 'دقة في الرسم.. أناقة في التنفيذ',
+      phone: '',
+      logoDataUrl: '',
+      apiKey: '',
+      model: 'gemini-2.5-flash',
+      voiceLang: 'ar-BH'
+    };
+
+    const DEFAULT_BLUEPRINT = {
+      id: 'default-wardrobe',
+      type: 'wardrobe',
+      title: 'خزانة ملابس',
+      width: 300,
+      widthB: 180,
+      height: 240,
+      depth: 60,
+      lowerHeight: 86,
+      backsplashHeight: 60,
+      upperHeight: 78,
+      upperDepth: 35,
+      counterThickness: 4,
+      boardThickness: 1.8,
+      material: 'ألواح MDF عالية الجودة',
+      edgeBanding: 'PVC',
+      hasLed: true,
+      softClose: true,
+      hasPedestal: false,
+      drawingNo: 'A3-01',
+      bays: [
+        { width: 50, type: 'open', shelves: 5, drawers: 0 },
+        { width: 100, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+        { width: 100, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+        { width: 50, type: 'shelves', shelves: 5, drawers: 0 }
+      ],
+      baysB: [
+        { width: 60, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+        { width: 60, type: 'shelves', shelves: 5, drawers: 0 }
+      ]
+    };
+
+    let settings = loadJSON(SETTINGS_KEY, DEFAULT_SETTINGS);
+    let projects = loadJSON(PROJECTS_KEY, []);
+    let blueprint = normalizeBlueprint(JSON.parse(JSON.stringify(DEFAULT_BLUEPRINT)));
+    let tempLogoDataUrl = settings.logoDataUrl || '';
+    let recognition = null;
+    let isRecording = false;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return Array.isArray(fallback) ? [] : { ...fallback };
+        const parsed = JSON.parse(raw);
+        return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : []) : { ...fallback, ...parsed };
+      } catch {
+        return Array.isArray(fallback) ? [] : { ...fallback };
+      }
+    }
+
+    function saveJSON(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch {
+        showToast('مساحة الحفظ في المتصفح ممتلئة — صغّر الشعار أو احذف مخططات قديمة');
+        return false;
+      }
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toEnDigits(str) {
+      const map = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+      return String(str || '').replace(/[٠-٩]/g, d => map[d]);
+    }
+
+    function clampNum(v, min, max, def) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return def;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function formatToday() {
+      const d = new Date();
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    /* ======================== NORMALIZATION (ZERO MATH ERRORS) ======================== */
+    function scaleArrayExact(bays, targetSum, minW = 20) {
+      if (!bays || !bays.length) return [];
+      const curSum = bays.reduce((s, b) => s + Number(b.width || 0), 0);
+      if (curSum === targetSum) return bays.map(b => ({ ...b, width: Math.round(b.width) }));
+      const base = curSum > 0 ? bays : bays.map(b => ({ ...b, width: 1 }));
+      const baseSum = base.reduce((s, b) => s + Number(b.width || 0), 0);
+      const scaled = base.map(b => Math.max(minW, Math.round((b.width / baseSum) * targetSum)));
+      let diff = targetSum - scaled.reduce((s, n) => s + n, 0);
+      let maxIdx = 0;
+      scaled.forEach((n, idx) => { if (n > scaled[maxIdx]) maxIdx = idx; });
+      scaled[maxIdx] = Math.max(minW, scaled[maxIdx] + diff);
+      return bays.map((b, i) => ({ ...b, width: scaled[i] }));
+    }
+
+    function defaultBaysForWidth(totalW, type = 'wardrobe') {
+      if (type === 'kitchen') {
+        const w = Math.max(120, totalW);
+        if (w <= 180) {
+          return scaleArrayExact([
+            { width: 60, type: 'sink', shelves: 1, drawers: 0 },
+            { width: 60, type: 'oven', shelves: 1, drawers: 1 },
+            { width: 60, type: 'drawers', shelves: 2, drawers: 3 }
+          ], w, 35);
+        }
+        return scaleArrayExact([
+          { width: 60, type: 'tall_fridge', shelves: 3, drawers: 0 },
+          { width: 60, type: 'drawers', shelves: 2, drawers: 3 },
+          { width: 60, type: 'oven', shelves: 1, drawers: 1 },
+          { width: 60, type: 'sink', shelves: 1, drawers: 0 },
+          { width: Math.max(40, w - 240), type: 'doors', shelves: 2, drawers: 0 }
+        ], w, 35);
+      }
+      if (type === 'cabinet') {
+        const count = totalW <= 110 ? 2 : totalW <= 200 ? 3 : 4;
+        const bays = Array.from({ length: count }, (_, i) => ({
+          width: Math.floor(totalW / count),
+          type: i === Math.floor(count / 2) ? 'open' : (i % 2 === 0 ? 'drawers' : 'shelves'),
+          shelves: 2, drawers: 2
+        }));
+        return scaleArrayExact(bays, totalW, 25);
+      }
+      if (totalW <= 110) {
+        const w1 = Math.floor(totalW / 2);
+        return [
+          { width: w1, type: 'drawers_hanging', shelves: 1, drawers: 2 },
+          { width: totalW - w1, type: 'shelves', shelves: 5, drawers: 0 }
+        ];
+      }
+      if (totalW <= 210) {
+        const side = Math.max(35, Math.round(totalW * 0.28));
+        const mid = totalW - side * 2;
+        return [
+          { width: side, type: 'shelves', shelves: 5, drawers: 0 },
+          { width: mid, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+          { width: side, type: 'hanging', shelves: 1, drawers: 0 }
+        ];
+      }
+      const side = Math.max(40, Math.round(totalW * 0.17));
+      const rem = totalW - side * 2;
+      const mid1 = Math.floor(rem / 2);
+      const mid2 = rem - mid1;
+      return [
+        { width: side, type: 'open', shelves: 5, drawers: 0 },
+        { width: mid1, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+        { width: mid2, type: 'drawers_hanging', shelves: 1, drawers: 3 },
+        { width: side, type: 'shelves', shelves: 5, drawers: 0 }
+      ];
+    }
+
+    function normalizeBayList(rawList, allowedBayTypes, fallbackType, targetW, keepRaw) {
+      let bays = Array.isArray(rawList) && rawList.length > 0
+        ? rawList.slice(0, 8).map(b => ({
+            width: Math.max(25, Math.round(clampNum(b.width, 25, 450, 60))),
+            type: allowedBayTypes.includes(b.type) ? b.type : fallbackType,
+            shelves: Math.round(clampNum(b.shelves, 0, 10, 2)),
+            drawers: Math.round(clampNum(b.drawers, 0, 6, b.type === 'drawers' || b.type === 'drawers_hanging' ? 3 : 0))
+          }))
+        : defaultBaysForWidth(targetW, fallbackType === 'doors' ? 'kitchen' : 'wardrobe');
+
+      if (!keepRaw) {
+        bays = scaleArrayExact(bays, targetW, 25);
+      }
+      return bays;
+    }
+
+    function normalizeBlueprint(raw) {
+      const allowedTypes = ['wardrobe', 'l_wardrobe', 'kitchen', 'cabinet', 'table', 'chair'];
+      const wardrobeBayTypes = ['open', 'shelves', 'hanging', 'double_hanging', 'drawers_hanging', 'drawers'];
+      const kitchenBayTypes = ['doors', 'drawers', 'sink', 'oven', 'tall_fridge'];
+      const type = allowedTypes.includes(raw.type) ? raw.type : 'wardrobe';
+
+      const defW = type === 'chair' ? 48 : type === 'table' ? 180 : type === 'cabinet' ? 220 : type === 'l_wardrobe' ? 240 : 300;
+      const defH = type === 'chair' ? 90 : type === 'table' ? 75 : type === 'cabinet' ? 55 : type === 'kitchen' ? 224 : 240;
+      const defD = type === 'chair' ? 50 : type === 'table' ? 85 : type === 'cabinet' ? 45 : 60;
+
+      const minW = (type === 'l_wardrobe' || type === 'kitchen') ? 110 : 30;
+      const width = Math.round(clampNum(raw.width, minW, 800, defW));
+      const depth = Math.round(clampNum(raw.depth, type === 'l_wardrobe' ? 40 : 20, type === 'l_wardrobe' ? 85 : 200, defD));
+      const widthB = Math.round(clampNum(raw.widthB, Math.max(110, depth + 45), 600, 180));
+
+      let lowerHeight = Math.round(clampNum(raw.lowerHeight, 70, 110, 86));
+      let backsplashHeight = Math.round(clampNum(raw.backsplashHeight, 40, 90, 60));
+      let upperHeight = Math.round(clampNum(raw.upperHeight, 40, 120, 78));
+      let height = Math.round(clampNum(raw.height, 30, 400, defH));
+      if (type === 'kitchen') {
+        if (raw._heightEdited) {
+          upperHeight = Math.round(clampNum(height - lowerHeight - backsplashHeight, 40, 120, 78));
+        }
+        height = lowerHeight + backsplashHeight + upperHeight;
+      }
+
+      const upperDepth = Math.round(clampNum(raw.upperDepth, 25, 55, 35));
+      const counterThickness = Math.round(clampNum(raw.counterThickness, 2, 10, 4) * 2) / 2;
+      const defThick = type === 'table' ? 3.6 : 1.8;
+      const boardThickness = Math.round(clampNum(raw.boardThickness, 0.8, 8, defThick) * 10) / 10;
+
+      const allowedBays = type === 'kitchen' ? kitchenBayTypes : wardrobeBayTypes;
+      const fallbackBay = type === 'kitchen' ? 'doors' : 'shelves';
+      const targetA = type === 'l_wardrobe' ? Math.max(40, width - depth) : width;
+      const targetB = Math.max(40, widthB - depth);
+
+      const bays = normalizeBayList(raw.bays, allowedBays, fallbackBay, targetA, raw._keepRawBays === true);
+      const baysB = type === 'l_wardrobe'
+        ? normalizeBayList(raw.baysB, wardrobeBayTypes, 'shelves', targetB, raw._keepRawBaysB === true)
+        : (Array.isArray(raw.baysB) ? raw.baysB : [{ width: 60, type: 'drawers_hanging', shelves: 1, drawers: 3 }, { width: 60, type: 'shelves', shelves: 5, drawers: 0 }]);
+
+      const defaultTitles = {
+        wardrobe: 'خزانة ملابس',
+        l_wardrobe: 'خزانة ملابس حرف L',
+        kitchen: 'خزانة مطبخ علوية وسفلية',
+        cabinet: 'وحدة تخزين / تلفاز',
+        table: 'طاولة خشبية',
+        chair: 'كرسي خشبي'
+      };
+      const defaultMaterials = {
+        kitchen: 'خشب MDF مقاوم للرطوبة + رخام صناعي',
+        table: 'خشب سنديان طبيعي',
+        chair: 'خشب سنديان طبيعي'
+      };
+
+      return {
+        id: raw.id || ('bp-' + Date.now()),
+        type,
+        title: (raw.title || defaultTitles[type]).trim(),
+        width,
+        widthB,
+        height,
+        depth,
+        lowerHeight,
+        backsplashHeight,
+        upperHeight,
+        upperDepth,
+        counterThickness,
+        boardThickness,
+        material: (raw.material || defaultMaterials[type] || 'ألواح MDF عالية الجودة').trim(),
+        edgeBanding: (raw.edgeBanding || 'PVC').trim(),
+        hasLed: typeof raw.hasLed === 'boolean' ? raw.hasLed : (type === 'wardrobe' || type === 'l_wardrobe' || type === 'kitchen'),
+        softClose: typeof raw.softClose === 'boolean' ? raw.softClose : true,
+        hasPedestal: Boolean(raw.hasPedestal),
+        drawingNo: (raw.drawingNo || 'A3-01').trim(),
+        bays,
+        baysB
+      };
+    }
+
+    /* ======================== VECTOR LOGO (KHUTOOT DEFAULT) ======================== */
+    function renderKhutootVectorLogo(cx, cy, size = 48) {
+      const x = cx - size / 2, y = cy - size / 2;
+      return `
+        <g transform="translate(${x}, ${y}) scale(${size / 64})">
+          <rect x="4" y="4" width="56" height="56" rx="12" fill="#0f3b6f"/>
+          <path d="M16 48 V16 H32 V28 H48" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26 48 V36 H48 V48" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="16" y1="48" x2="48" y2="16" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,3" opacity="0.9"/>
+          <circle cx="48" cy="16" r="3" fill="#fbbf24"/>
+          <circle cx="16" cy="48" r="3" fill="#38bdf8"/>
+        </g>`;
+    }
+
+    function renderBrandLogoInSVG(cx, cy, boxW, boxH) {
+      if (settings.logoDataUrl) {
+        return `<image href="${esc(settings.logoDataUrl)}" x="${cx - boxW / 2}" y="${cy - boxH / 2}" width="${boxW}" height="${boxH}" preserveAspectRatio="xMidYMid meet"/>`;
+      }
+      return renderKhutootVectorLogo(cx, cy, Math.min(boxW, boxH));
+    }
+
+    /* ======================== SHARED CAD PRIMITIVES ======================== */
+    function computeScaleLabel(scalePxPerCm) {
+      const ratio = 28.57 / Math.max(scalePxPerCm, 0.05);
+      const standards = [2, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
+      let best = standards[0];
+      for (const st of standards) {
+        if (Math.abs(st - ratio) < Math.abs(best - ratio)) best = st;
+      }
+      return `1:${best}`;
+    }
+
+    function dimH(x1, x2, y, label, extFromY = null) {
+      const mid = (x1 + x2) / 2;
+      const span = Math.abs(x2 - x1);
+      let ext = '';
+      if (extFromY !== null) {
+        const dir = y > extFromY ? 6 : -6;
+        ext = `
+          <line x1="${x1}" y1="${extFromY}" x2="${x1}" y2="${y + dir}" stroke="#64748b" stroke-width="0.8"/>
+          <line x1="${x2}" y1="${extFromY}" x2="${x2}" y2="${y + dir}" stroke="#64748b" stroke-width="0.8"/>`;
+      }
+      const textY = extFromY !== null && y > extFromY ? y + 16 : y - 6;
+      const fontSize = span < 36 ? 9 : (span < 52 ? 10 : 12);
+      const txt = span < 44 ? String(label).replace(/\s*سم$/g, '') : label;
+      return `${ext}
+        <line x1="${x1 + 1}" y1="${y}" x2="${x2 - 1}" y2="${y}" stroke="#0f3b6f" stroke-width="1.15" marker-start="url(#arr)" marker-end="url(#arr)"/>
+        <text x="${mid}" y="${textY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="${fontSize}" font-weight="700" fill="#0f172a">${esc(txt)}</text>`;
+    }
+
+    function dimV(x, y1, y2, label, extFromX = null) {
+      const mid = (y1 + y2) / 2;
+      const span = Math.abs(y2 - y1);
+      let ext = '';
+      if (extFromX !== null) {
+        const dir = x < extFromX ? -6 : 6;
+        ext = `
+          <line x1="${extFromX}" y1="${y1}" x2="${x + dir}" y2="${y1}" stroke="#64748b" stroke-width="0.8"/>
+          <line x1="${extFromX}" y1="${y2}" x2="${x + dir}" y2="${y2}" stroke="#64748b" stroke-width="0.8"/>`;
+      }
+      const tx = extFromX !== null && x < extFromX ? x - 10 : x + 10;
+      const fontSize = span < 44 ? 9.5 : 11.5;
+      return `${ext}
+        <line x1="${x}" y1="${y1 + 1}" x2="${x}" y2="${y2 - 1}" stroke="#0f3b6f" stroke-width="1.15" marker-start="url(#arr)" marker-end="url(#arr)"/>
+        <text x="${tx}" y="${mid}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="${fontSize}" font-weight="700" fill="#0f172a" transform="rotate(-90 ${tx} ${mid})">${esc(label)}</text>`;
+    }
+
+    function pillLabel(cx, y, text) {
+      const w = Math.max(114, text.length * 8.4 + 26);
+      return `
+        <rect x="${cx - w / 2}" y="${y}" width="${w}" height="27" rx="6" fill="#0f3b6f"/>
+        <text x="${cx}" y="${y + 18}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="12.5" font-weight="700" fill="#ffffff">${esc(text)}</text>`;
+    }
+
+    function leaderCallout(px, py, tx, ty, label, align = 'start') {
+      const midX = tx + (align === 'end' ? 8 : -8);
+      return `
+        <polyline points="${px},${py} ${midX},${ty} ${tx},${ty}" fill="none" stroke="#0f3b6f" stroke-width="1"/>
+        <circle cx="${px}" cy="${py}" r="2.6" fill="#0f3b6f"/>
+        <text x="${tx + (align === 'end' ? -5 : 5)}" y="${ty + 4}" text-anchor="${align}" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="10.8" font-weight="700" fill="#0f172a">${esc(label)}</text>`;
+    }
+
+    function drawHangers(x, y, w, rodY, count, h) {
+      let out = `<line x1="${x + 4}" y1="${rodY}" x2="${x + w - 4}" y2="${rodY}" stroke="#334155" stroke-width="2.1"/>`;
+      out += `<circle cx="${x + 4}" cy="${rodY}" r="2" fill="#0f3b6f"/><circle cx="${x + w - 4}" cy="${rodY}" r="2" fill="#0f3b6f"/>`;
+      const avail = Math.max(10, w - 10);
+      const n = Math.max(2, Math.min(count, Math.floor(avail / 12)));
+      const gap = avail / n;
+      for (let i = 0; i < n; i++) {
+        const cx = x + 5 + gap * i + gap / 2;
+        const cw = Math.min(16, gap * 0.85);
+        const top = rodY + 3;
+        const bot = rodY + Math.min(h, 70);
+        out += `<path d="M ${cx} ${rodY} L ${cx} ${top + 4} L ${cx - cw/2} ${top + 10} L ${cx - cw/2} ${bot} L ${cx + cw/2} ${bot} L ${cx + cw/2} ${top + 10} L ${cx} ${top + 4}" fill="#f8fafc" stroke="#475569" stroke-width="0.9"/>`;
+      }
+      return out;
+    }
+
+    function drawFoldedStack(x, y, w) {
+      const sw = Math.min(w - 12, 32);
+      if (sw < 10) return '';
+      const sx = x + (w - sw) / 2;
+      let o = '';
+      for (let i = 0; i < 3; i++) {
+        o += `<rect x="${sx}" y="${y - 6 - i * 6}" width="${sw}" height="4.8" rx="1.2" fill="#e2e8f0" stroke="#64748b" stroke-width="0.75"/>`;
+      }
+      return o;
+    }
+
+    function renderDetailCircle(cx, cy, r, kind, targetX, targetY, label) {
+      let inner = '';
+      if (kind === 'hinge') {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f0f9ff"/>
+          <rect x="${cx - 26}" y="${cy - 34}" width="11" height="68" fill="#cbd5e1" stroke="#0f3b6f" stroke-width="1"/>
+          <rect x="${cx - 15}" y="${cy - 18}" width="10" height="36" rx="2" fill="#94a3b8" stroke="#0f172a" stroke-width="1.1"/>
+          <rect x="${cx - 5}" y="${cy - 7}" width="26" height="14" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.1"/>
+          <circle cx="${cx + 2}" cy="${cy}" r="3" fill="#0f3b6f"/>
+          <circle cx="${cx + 15}" cy="${cy}" r="2.3" fill="#475569"/>
+          <circle cx="${cx - 10}" cy="${cy - 11}" r="2" fill="#0f172a"/>
+          <circle cx="${cx - 10}" cy="${cy + 11}" r="2" fill="#0f172a"/>`;
+      } else if (kind === 'slide') {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f0f9ff"/>
+          <rect x="${cx - 32}" y="${cy - 13}" width="64" height="26" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="${cx - 32}" y="${cy - 6}" width="64" height="12" fill="#94a3b8" stroke="#0f3b6f" stroke-width="1"/>
+          ${[-22, -10, 2, 14, 24].map(dx => `<circle cx="${cx + dx}" cy="${cy}" r="2.6" fill="#0f172a"/>`).join('')}
+          <rect x="${cx - 32}" y="${cy - 19}" width="64" height="5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>`;
+      } else if (kind === 'counter') {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f8fafc"/>
+          <rect x="${cx - 36}" y="${cy - 14}" width="66" height="14" rx="2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="${cx - 36}" y="${cy}" width="54" height="32" fill="#fef3c7" stroke="#0f3b6f" stroke-width="1.1"/>
+          <rect x="${cx + 18}" y="${cy}" width="5" height="6" fill="#f59e0b" stroke="#0f172a" stroke-width="0.7"/>
+          <line x1="${cx + 18}" y1="${cy - 20}" x2="${cx + 30}" y2="${cy - 14}" stroke="#0284c7" stroke-width="1.4"/>
+          <text x="${cx}" y="${cy - 20}" text-anchor="middle" font-family="${FONT_STACK}" font-size="8.5" font-weight="700" fill="#0f3b6f">بروز 2 سم</text>`;
+      } else if (kind === 'corner') {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f0f9ff"/>
+          <rect x="${cx - 28}" y="${cy - 28}" width="56" height="12" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.2"/>
+          <rect x="${cx - 28}" y="${cy - 28}" width="12" height="56" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.2"/>
+          <rect x="${cx - 16}" y="${cy - 16}" width="38" height="38" fill="none" stroke="#0284c7" stroke-dasharray="3,2" stroke-width="1.1"/>
+          <circle cx="${cx - 16}" cy="${cy - 16}" r="3.5" fill="#0f3b6f"/>
+          <text x="${cx + 6}" y="${cy + 6}" text-anchor="middle" font-family="${FONT_STACK}" font-size="10" font-weight="800" fill="#0f3b6f">90°</text>`;
+      } else if (kind === 'pvc') {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f8fafc"/>
+          <polygon points="${cx - 26},${cy - 8} ${cx + 12},${cy - 20} ${cx + 26},${cy - 10} ${cx - 12},${cy + 2}" fill="#fef3c7" stroke="#0f172a" stroke-width="1"/>
+          <polygon points="${cx - 26},${cy - 8} ${cx - 12},${cy + 2} ${cx - 12},${cy + 22} ${cx - 26},${cy + 12}" fill="url(#mdfCore)" stroke="#0f172a" stroke-width="1"/>
+          <polygon points="${cx - 12},${cy + 2} ${cx + 26},${cy - 10} ${cx + 26},${cy + 10} ${cx - 12},${cy + 22}" fill="#0284c7" opacity="0.8" stroke="#0f172a" stroke-width="1"/>`;
+      } else {
+        inner = `
+          <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" fill="#f8fafc"/>
+          <rect x="${cx - 26}" y="${cy - 24}" width="16" height="50" fill="#fde68a" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="${cx - 10}" y="${cy - 20}" width="36" height="16" fill="#fcd34d" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="${cx - 18}" y="${cy - 16}" width="8" height="8" fill="#0f3b6f" opacity="0.7"/>
+          <circle cx="${cx - 14}" cy="${cy - 12}" r="2.2" fill="#fff"/>`;
+      }
+
+      const clipId = `clip-${kind}-${Math.round(cx)}-${Math.round(cy)}`;
+      return `
+        <line x1="${targetX}" y1="${targetY}" x2="${cx - r + 4}" y2="${cy}" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <circle cx="${targetX}" cy="${targetY}" r="3.5" fill="none" stroke="#0284c7" stroke-width="1.4"/>
+        <defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <g clip-path="url(#${clipId})">${inner}</g>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0f3b6f" stroke-width="2.2"/>
+        <text x="${cx}" y="${cy + r + 15}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="10.8" font-weight="700" fill="#0f172a">${esc(label)}</text>`;
+    }
+
+    function drawWardrobeBayInterior(innerX, y0, tPx, bw, secInnerH, bay, bp, s) {
+      let o = '';
+      if (bp.hasLed) {
+        o += `<rect x="${innerX + 2}" y="${y0 + tPx + 1.5}" width="${Math.max(4, bw - 4)}" height="3.8" rx="1" fill="#f59e0b" opacity="0.9"/>`;
+      }
+      if (bay.type === 'open' || bay.type === 'shelves') {
+        const shCount = Math.max(1, bay.shelves || 4);
+        const step = secInnerH / (shCount + 1);
+        for (let i = 1; i <= shCount; i++) {
+          const sy = y0 + tPx + step * i;
+          o += `<rect x="${innerX}" y="${sy - 1.5}" width="${bw}" height="2.8" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.7"/>`;
+          if (i % 2 === 1 && bw > 26) o += drawFoldedStack(innerX, sy - 1.5, bw);
+        }
+      } else if (bay.type === 'hanging') {
+        const shelfY = y0 + tPx + secInnerH * 0.17;
+        o += `<rect x="${innerX}" y="${shelfY}" width="${bw}" height="2.8" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.7"/>`;
+        o += drawHangers(innerX, y0 + tPx, bw, shelfY + 13, Math.max(3, Math.round(bay.width / 15)), secInnerH * 0.54);
+      } else if (bay.type === 'double_hanging') {
+        const midY = y0 + tPx + secInnerH * 0.48;
+        o += `<rect x="${innerX}" y="${midY}" width="${bw}" height="2.8" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.7"/>`;
+        o += drawHangers(innerX, y0 + tPx, bw, y0 + tPx + 16, Math.max(3, Math.round(bay.width / 15)), secInnerH * 0.30);
+        o += drawHangers(innerX, midY, bw, midY + 16, Math.max(3, Math.round(bay.width / 15)), secInnerH * 0.30);
+      } else if (bay.type === 'drawers_hanging') {
+        const dc = Math.max(1, bay.drawers || 3);
+        const drH = Math.min(secInnerH * 0.42, dc * 28 * s);
+        const topH = secInnerH - drH;
+        const shelfY = y0 + tPx + topH * 0.22;
+        o += `<rect x="${innerX}" y="${shelfY}" width="${bw}" height="2.8" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.7"/>`;
+        o += drawHangers(innerX, y0 + tPx, bw, shelfY + 12, Math.max(3, Math.round(bay.width / 15)), topH * 0.58);
+        if (bw > 32 && topH * 0.22 > 18) {
+          o += `<rect x="${innerX + bw / 2 - 12}" y="${shelfY - 12}" width="24" height="12" rx="1.5" fill="#f1f5f9" stroke="#64748b" stroke-width="0.8"/>`;
+        }
+        const dh = drH / dc;
+        for (let d = 0; d < dc; d++) {
+          const dy = y0 + tPx + topH + d * dh;
+          o += `<rect x="${innerX + 2}" y="${dy + 1.5}" width="${Math.max(4, bw - 4)}" height="${Math.max(4, dh - 3)}" fill="#f8fafc" stroke="#0f3b6f" stroke-width="0.9"/>`;
+          o += `<line x1="${innerX + 5}" y1="${dy + dh / 2}" x2="${innerX + bw - 5}" y2="${dy + dh / 2}" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="0.85"/>`;
+        }
+      } else if (bay.type === 'drawers') {
+        const dc = Math.max(2, bay.drawers || 4);
+        const dh = secInnerH / dc;
+        for (let d = 0; d < dc; d++) {
+          const dy = y0 + tPx + d * dh;
+          o += `<rect x="${innerX + 2}" y="${dy + 2}" width="${Math.max(4, bw - 4)}" height="${Math.max(4, dh - 4)}" fill="#f8fafc" stroke="#0f3b6f" stroke-width="0.9"/>`;
+        }
+      }
+      return o;
+    }
+
+    /* ======================== 1. WARDROBE / CABINET VIEWS ======================== */
+    function renderWardrobeViews(bp) {
+      const maxH = bp.type === 'cabinet' && bp.height <= 90 ? 150 : 285;
+      const s = Math.min(305 / bp.width, maxH / bp.height, 92 / bp.depth);
+      const wPx = bp.width * s, hPx = bp.height * s, dPx = bp.depth * s;
+      const baseY = bp.height <= 90 ? 455 : 520;
+      const y0 = baseY - hPx;
+      const plinthCm = bp.type === 'cabinet' && bp.height <= 80 ? 8 : 10;
+      const plinthPx = Math.max(6, plinthCm * s);
+      const tPx = Math.max(2.6, bp.boardThickness * s);
+
+      const frontCx = 238, frontX0 = frontCx - wPx / 2;
+      const sideCx = 496, sideX0 = sideCx - dPx / 2;
+      const secCx = 795, secX0 = secCx - wPx / 2;
+
+      let out = '';
+      // Front Elevation
+      out += `<rect x="${frontX0}" y="${y0}" width="${wPx}" height="${hPx}" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>`;
+      out += `<line x1="${frontX0}" y1="${baseY - plinthPx}" x2="${frontX0 + wPx}" y2="${baseY - plinthPx}" stroke="#0f172a" stroke-width="1.2"/>`;
+      let curX = frontX0;
+      let hasAnyHanging = false, hasAnyShelf = false, hasAnyDrawer = false;
+      bp.bays.forEach((bay, idx) => {
+        const bw = bay.width * s, innerH = hPx - plinthPx;
+        if (bay.type === 'open') {
+          hasAnyShelf = true;
+          out += `<rect x="${curX + 2}" y="${y0 + 2}" width="${Math.max(4, bw - 4)}" height="${innerH - 3}" fill="#f8fafc" stroke="#64748b" stroke-width="0.8"/>`;
+          const sh = Math.max(1, bay.shelves || 3), step = innerH / (sh + 1);
+          for (let i = 1; i <= sh; i++) out += `<line x1="${curX + 2}" y1="${y0 + step * i}" x2="${curX + bw - 2}" y2="${y0 + step * i}" stroke="#0f172a" stroke-width="1.2"/>`;
+        } else if (bay.type === 'drawers') {
+          hasAnyDrawer = true;
+          const dc = Math.max(2, bay.drawers || 4), dh = innerH / dc;
+          for (let d = 0; d < dc; d++) {
+            const dy = y0 + d * dh;
+            out += `<rect x="${curX + 2}" y="${dy + 2}" width="${Math.max(4, bw - 4)}" height="${Math.max(4, dh - 4)}" fill="#fff" stroke="#334155" stroke-width="1"/>`;
+            out += `<rect x="${curX + bw / 2 - 9}" y="${dy + dh / 2 - 1.5}" width="18" height="3" rx="1" fill="#475569"/>`;
+          }
+        } else if (bay.type === 'drawers_hanging') {
+          hasAnyHanging = true; hasAnyDrawer = true;
+          const dc = Math.max(1, bay.drawers || 3), drH = Math.min(innerH * 0.42, dc * 28 * s), topH = innerH - drH;
+          const doors = bw > 60 ? 2 : 1;
+          for (let d = 0; d < doors; d++) {
+            const dw = (bw - 2) / doors;
+            out += `<rect x="${curX + 1 + d * dw}" y="${y0 + 1}" width="${dw}" height="${topH - 2}" fill="#f8fafc" stroke="#334155" stroke-width="1"/>`;
+            const hx = d === 0 ? curX + dw - 6 : curX + 1 + dw + 4;
+            out += `<line x1="${hx}" y1="${y0 + topH * 0.35}" x2="${hx}" y2="${y0 + topH * 0.65}" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>`;
+          }
+          out += drawHangers(curX + 4, y0 + 4, bw - 8, y0 + Math.max(18, topH * 0.25), Math.max(3, Math.round(bay.width / 16)), topH * 0.52);
+          const dh = drH / dc;
+          for (let d = 0; d < dc; d++) {
+            const dy = y0 + topH + d * dh;
+            out += `<rect x="${curX + 2}" y="${dy + 1.5}" width="${Math.max(4, bw - 4)}" height="${Math.max(4, dh - 3)}" fill="#fff" stroke="#334155" stroke-width="1"/>`;
+            out += `<line x1="${curX + bw / 2 - 8}" y1="${dy + dh / 2}" x2="${curX + bw / 2 + 8}" y2="${dy + dh / 2}" stroke="#475569" stroke-width="2" stroke-linecap="round"/>`;
+          }
+        } else {
+          if (bay.type === 'shelves') hasAnyShelf = true; else hasAnyHanging = true;
+          const doors = bw > 60 ? 2 : 1;
+          for (let d = 0; d < doors; d++) {
+            const dw = (bw - 2) / doors;
+            out += `<rect x="${curX + 1 + d * dw}" y="${y0 + 1}" width="${dw}" height="${innerH - 2}" fill="#fff" stroke="#334155" stroke-width="1"/>`;
+            const hx = doors === 2 ? (d === 0 ? curX + dw - 6 : curX + 1 + dw + 5) : (idx === bp.bays.length - 1 ? curX + 7 : curX + bw - 7);
+            out += `<line x1="${hx}" y1="${y0 + innerH * 0.35}" x2="${hx}" y2="${y0 + innerH * 0.62}" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round"/>`;
+          }
+        }
+        out += dimH(curX, curX + bw, baseY + 24, `${bay.width} سم`, baseY + 2);
+        curX += bw;
+        if (idx < bp.bays.length - 1) out += `<line x1="${curX}" y1="${y0}" x2="${curX}" y2="${baseY - plinthPx}" stroke="#0f172a" stroke-width="1.3"/>`;
+      });
+      out += dimH(frontX0, frontX0 + wPx, y0 - 26, `العرض ${bp.width} سم`, y0 - 2);
+      out += dimV(frontX0 - 26, y0, baseY, `الارتفاع ${bp.height} سم`, frontX0 - 2);
+      out += pillLabel(frontCx, 594, 'واجهة أمامية');
+
+      // Side View
+      out += `<rect x="${sideX0}" y="${y0}" width="${dPx}" height="${hPx}" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>`;
+      out += `<line x1="${sideX0 + dPx - 3}" y1="${y0}" x2="${sideX0 + dPx - 3}" y2="${baseY - plinthPx}" stroke="#64748b" stroke-width="0.9"/>`;
+      out += `<line x1="${sideX0}" y1="${baseY - plinthPx}" x2="${sideX0 + dPx}" y2="${baseY - plinthPx}" stroke="#0f172a" stroke-width="1.2"/>`;
+      out += `<line x1="${sideX0 + dPx + 3.5}" y1="${y0 + hPx * 0.38}" x2="${sideX0 + dPx + 3.5}" y2="${y0 + hPx * 0.56}" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`;
+      out += dimH(sideX0, sideX0 + dPx, y0 - 26, `العمق ${bp.depth} سم`, y0 - 2);
+      out += dimH(sideX0, sideX0 + dPx, baseY + 24, `${bp.depth} سم`, baseY + 2);
+      out += dimV(sideX0 - 26, y0, baseY, `الارتفاع ${bp.height} سم`, sideX0 - 2);
+      out += pillLabel(sideCx, 594, 'منظر جانبي');
+
+      // Internal Cross-Section
+      out += `<rect x="${secX0}" y="${y0}" width="${wPx}" height="${hPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.8"/>`;
+      out += `<rect x="${secX0 + tPx}" y="${y0 + tPx}" width="${wPx - tPx * 2}" height="${hPx - plinthPx - tPx}" fill="#fff" stroke="#0f3b6f" stroke-width="1"/>`;
+      out += `<rect x="${secX0 + tPx}" y="${baseY - plinthPx}" width="${wPx - tPx * 2}" height="${plinthPx}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1"/>`;
+
+      let sx = secX0 + tPx;
+      const innerTotalW = wPx - tPx * 2, baySum = bp.bays.reduce((a, b) => a + b.width, 0), secInnerH = hPx - plinthPx - tPx;
+      bp.bays.forEach((bay, idx) => {
+        const bw = (bay.width / baySum) * innerTotalW;
+        out += drawWardrobeBayInterior(sx, y0, tPx, bw, secInnerH, bay, bp, s);
+        sx += bw;
+        if (idx < bp.bays.length - 1) out += `<rect x="${sx - tPx / 2}" y="${y0 + tPx}" width="${tPx}" height="${secInnerH}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.9"/>`;
+      });
+
+      out += leaderCallout(secX0 + wPx * 0.45, y0 + tPx / 2, secX0 + wPx * 0.45 + 24, y0 - 34, `لوح ${bp.boardThickness} سم`, 'start');
+      out += leaderCallout(secX0 + wPx - 2, y0 + 2, secX0 + wPx + 18, y0 - 14, `حافة ${bp.edgeBanding}`, 'start');
+      if (bp.hasLed) out += leaderCallout(secX0 + tPx + 18, y0 + tPx + 3, secX0 - 20, y0 + 24, 'إضاءة LED', 'end');
+      if (hasAnyShelf) out += leaderCallout(secX0 + tPx + 24, y0 + hPx * 0.42, secX0 - 20, y0 + hPx * 0.46, 'رفوف', 'end');
+      if (hasAnyDrawer) out += leaderCallout(secX0 + wPx * 0.46, baseY - plinthPx - 28, secX0 - 20, baseY - 40, 'أدراج', 'end');
+      if (hasAnyHanging) out += leaderCallout(secX0 + wPx * 0.56, y0 + hPx * 0.30, secX0 + wPx + 18, y0 + hPx * 0.25, 'تعليق', 'start');
+      out += leaderCallout(secX0 + wPx - 14, baseY - plinthPx / 2, secX0 + wPx + 20, baseY + 18, 'قاعدة سفلية', 'start');
+
+      out += renderDetailCircle(1092, 345, 42, 'hinge', secX0 + wPx - tPx / 2, y0 + hPx * 0.34, bp.softClose ? 'مفصلة إغلاق هادي' : 'مفصلة قياسية');
+      out += renderDetailCircle(1092, 488, 42, 'slide', secX0 + wPx - tPx - 2, baseY - plinthPx - 28, 'سكة درج معدنية');
+      out += pillLabel(secCx, 594, 'مقطع داخلي');
+      return { svg: out, scale: s };
+    }
+
+    /* ======================== 2. L-SHAPED WARDROBE VIEWS ======================== */
+    function renderLWardrobeViews(bp) {
+      // 1. Top Plan View (Corner at top-left, Arm A stretches right, Arm B stretches down)
+      const sp = Math.min(205 / bp.width, 235 / bp.widthB);
+      const px0 = 96, py0 = 225;
+      const wAP = bp.width * sp, wBP = bp.widthB * sp, dP = bp.depth * sp;
+
+      let out = '';
+      // Corner box
+      out += `<rect x="${px0}" y="${py0}" width="${dP}" height="${dP}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.8"/>`;
+      out += `<text x="${px0 + dP / 2}" y="${py0 + dP / 2 + 4}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="800" fill="#0f3b6f">ركن</text>`;
+
+      // Arm A bays on Plan
+      const sumA = bp.bays.reduce((a, b) => a + b.width, 0) || 1;
+      const clearAP = wAP - dP;
+      let cxA = px0 + dP;
+      bp.bays.forEach((bay) => {
+        const bw = (bay.width / sumA) * clearAP;
+        out += `<rect x="${cxA}" y="${py0}" width="${bw}" height="${dP}" fill="#eff6ff" stroke="#0f3b6f" stroke-width="1.3"/>`;
+        out += `<text x="${cxA + bw / 2}" y="${py0 + dP / 2 + 3.5}" text-anchor="middle" font-family="${FONT_STACK}" font-size="9" font-weight="700" fill="#0f172a">${bay.width}</text>`;
+        if (bay.type !== 'open') {
+          const r = Math.min(bw * 0.55, 22);
+          out += `<path d="M ${cxA + 2} ${py0 + dP} A ${r} ${r} 0 0 0 ${cxA + 2 + r} ${py0 + dP + r}" fill="none" stroke="#0284c7" stroke-width="0.9" stroke-dasharray="3,2"/>`;
+        }
+        cxA += bw;
+      });
+
+      // Arm B bays on Plan
+      const sumB = bp.baysB.reduce((a, b) => a + b.width, 0) || 1;
+      const clearBP = wBP - dP;
+      let cyB = py0 + dP;
+      bp.baysB.forEach((bay) => {
+        const bh = (bay.width / sumB) * clearBP;
+        out += `<rect x="${px0}" y="${cyB}" width="${dP}" height="${bh}" fill="#f0f9ff" stroke="#0f3b6f" stroke-width="1.3"/>`;
+        out += `<text x="${px0 + dP / 2}" y="${cyB + bh / 2 + 3.5}" text-anchor="middle" font-family="${FONT_STACK}" font-size="9" font-weight="700" fill="#0f172a">${bay.width}</text>`;
+        if (bay.type !== 'open') {
+          const r = Math.min(bh * 0.55, 22);
+          out += `<path d="M ${px0 + dP} ${cyB + 2} A ${r} ${r} 0 0 1 ${px0 + dP + r} ${cyB + 2 + r}" fill="none" stroke="#0284c7" stroke-width="0.9" stroke-dasharray="3,2"/>`;
+        }
+        cyB += bh;
+      });
+
+      out += dimH(px0, px0 + wAP, py0 - 26, `الضلع (أ): ${bp.width} سم`, py0 - 2);
+      out += dimV(px0 - 26, py0, py0 + wBP, `الضلع (ب): ${bp.widthB} سم`, px0 - 2);
+      out += dimV(px0 + wAP + 20, py0, py0 + dP, `${bp.depth} سم`, px0 + wAP + 2);
+      out += dimH(px0, px0 + dP, py0 + wBP + 22, `${bp.depth} سم`, py0 + wBP + 2);
+      // Clear wing callout label
+      out += `<text x="${px0 + dP + clearAP / 2}" y="${py0 + dP + 36}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="700" fill="#0284c7">صافي (أ): ${bp.width - bp.depth} سم</text>`;
+      out += `<text x="${px0 + dP + 46}" y="${py0 + dP + clearBP / 2}" text-anchor="start" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="700" fill="#0284c7">صافي (ب): ${bp.widthB - bp.depth} سم</text>`;
+      out += pillLabel(202, 594, 'مسقط أفقي (حرف L)');
+
+      // 2 & 3. Elevations A & B side by side
+      const se = Math.min(295 / bp.width, 215 / bp.widthB, 285 / bp.height);
+      const hPx = bp.height * se, dPx = bp.depth * se;
+      const baseY = 520, y0 = baseY - hPx;
+      const plinthPx = Math.max(6, 10 * se);
+      const tPx = Math.max(2.5, bp.boardThickness * se);
+
+      function drawWingElevation(cxZone, wingTotalW, baysList, armLabel, showHeightLeft) {
+        const wPx = wingTotalW * se;
+        const x0 = cxZone - wPx / 2;
+        let g = '';
+        // Outer carcass
+        g += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.8"/>`;
+        // Corner depth zone on left
+        g += `<rect x="${x0 + tPx}" y="${y0 + tPx}" width="${dPx - tPx}" height="${hPx - plinthPx - tPx}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.1"/>`;
+        g += `<text x="${x0 + dPx / 2}" y="${y0 + hPx * 0.48}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="800" fill="#0f3b6f" transform="rotate(-90 ${x0 + dPx / 2} ${y0 + hPx * 0.48})">منطقة الركن (${bp.depth} سم)</text>`;
+        // Bays interior on right of corner
+        const clearW = wPx - dPx - tPx;
+        const bSum = baysList.reduce((a, b) => a + b.width, 0) || 1;
+        const secInnerH = hPx - plinthPx - tPx;
+        let bx = x0 + dPx;
+        g += `<rect x="${bx}" y="${y0 + tPx}" width="${clearW}" height="${secInnerH}" fill="#fff" stroke="#0f3b6f" stroke-width="1"/>`;
+        g += `<rect x="${x0 + tPx}" y="${baseY - plinthPx}" width="${wPx - tPx * 2}" height="${plinthPx}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1"/>`;
+
+        g += dimH(x0, x0 + dPx, baseY + 24, `${bp.depth} سم`, baseY + 2);
+        baysList.forEach((bay, idx) => {
+          const bw = (bay.width / bSum) * clearW;
+          g += drawWardrobeBayInterior(bx, y0, tPx, bw, secInnerH, bay, bp, se);
+          g += dimH(bx, bx + bw, baseY + 24, `${bay.width} سم`, baseY + 2);
+          bx += bw;
+          if (idx < baysList.length - 1) g += `<rect x="${bx - tPx / 2}" y="${y0 + tPx}" width="${tPx}" height="${secInnerH}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="0.9"/>`;
+        });
+        g += dimH(x0, x0 + wPx, y0 - 26, `${armLabel}: ${wingTotalW} سم`, y0 - 2);
+        if (showHeightLeft) g += dimV(x0 - 24, y0, baseY, `الارتفاع ${bp.height} سم`, x0 - 2);
+        return { g, x0, wPx };
+      }
+
+      const elA = drawWingElevation(555, bp.width, bp.bays, 'الضلع (أ)', true);
+      out += elA.g;
+      out += pillLabel(555, 594, 'واجهة الضلع (أ) الداخلية');
+
+      const elB = drawWingElevation(876, bp.widthB, bp.baysB, 'الضلع (ب)', false);
+      out += elB.g;
+      out += pillLabel(876, 594, 'واجهة الضلع (ب) الداخلية');
+
+      // Detail circles
+      out += renderDetailCircle(1092, 345, 42, 'corner', elB.x0 + dPx / 2, y0 + 24, 'وصلة الركن 90°');
+      out += renderDetailCircle(1092, 488, 42, 'hinge', elB.x0 + elB.wPx - tPx / 2, y0 + hPx * 0.48, bp.softClose ? 'مفصلة إغلاق هادي' : 'مفصلة قياسية');
+
+      return { svg: out, scale: se };
+    }
+
+    /* ======================== 3. KITCHEN (UPPER + LOWER) VIEWS ======================== */
+    function renderKitchenViews(bp) {
+      const s = Math.min(285 / bp.width, 285 / bp.height, 84 / bp.depth);
+      const wPx = bp.width * s, hPx = bp.height * s;
+      const dLowPx = bp.depth * s, dUpPx = bp.upperDepth * s;
+      const lowHPx = bp.lowerHeight * s;
+      const bsHPx = bp.backsplashHeight * s;
+      const upHPx = bp.upperHeight * s;
+      const plinthPx = Math.max(6, 10 * s);
+      const ctPx = Math.max(4, bp.counterThickness * s);
+      const tPx = Math.max(2.4, bp.boardThickness * s);
+      const baseY = 520;
+      const y0 = baseY - hPx;
+      const upBotY = y0 + upHPx;
+      const ctTopY = baseY - lowHPx;
+      const ctBotY = ctTopY + ctPx;
+
+      const frontCx = 240, frontX0 = frontCx - wPx / 2;
+      const sideWallX = 486;
+      const secCx = 804, secX0 = secCx - wPx / 2;
+
+      let out = '';
+
+      /* 1. Front Elevation */
+      // Backsplash tile background
+      out += `<rect x="${frontX0}" y="${upBotY}" width="${wPx}" height="${bsHPx}" fill="url(#tileGrid)" stroke="#cbd5e1" stroke-width="0.9"/>`;
+      let curX = frontX0;
+      const baySum = bp.bays.reduce((a, b) => a + b.width, 0) || 1;
+      bp.bays.forEach((bay) => {
+        const bw = (bay.width / baySum) * wPx;
+        if (bay.type === 'tall_fridge') {
+          // Continuous floor-to-top tall housing
+          out += `<rect x="${curX}" y="${y0}" width="${bw}" height="${hPx}" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>`;
+          const topCupH = upHPx;
+          out += `<line x1="${curX}" y1="${y0 + topCupH}" x2="${curX + bw}" y2="${y0 + topCupH}" stroke="#0f172a" stroke-width="1.2"/>`;
+          out += `<line x1="${curX + bw / 2}" y1="${y0 + topCupH * 0.3}" x2="${curX + bw / 2}" y2="${y0 + topCupH * 0.7}" stroke="#334155" stroke-width="1.2"/>`;
+          // Fridge front outline
+          const frPad = Math.max(3, bw * 0.08);
+          out += `<rect x="${curX + frPad}" y="${y0 + topCupH + 6}" width="${bw - frPad * 2}" height="${hPx - topCupH - 12}" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>`;
+          out += `<line x1="${curX + frPad}" y1="${ctTopY + 8}" x2="${curX + bw - frPad}" y2="${ctTopY + 8}" stroke="#334155" stroke-width="1.1"/>`;
+          out += `<line x1="${curX + frPad + 6}" y1="${upBotY + 34}" x2="${curX + frPad + 6}" y2="${ctTopY - 8}" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>`;
+          out += `<line x1="${curX + frPad + 6}" y1="${ctTopY + 18}" x2="${curX + frPad + 6}" y2="${ctTopY + 46}" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>`;
+        } else {
+          // Upper cabinet
+          out += `<rect x="${curX}" y="${y0}" width="${bw}" height="${upHPx}" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>`;
+          const uDoors = bw > 48 ? 2 : 1;
+          for (let d = 0; d < uDoors; d++) {
+            const dw = bw / uDoors;
+            out += `<rect x="${curX + d * dw}" y="${y0}" width="${dw}" height="${upHPx}" fill="none" stroke="#334155" stroke-width="0.9"/>`;
+            const hx = uDoors === 2 ? (d === 0 ? curX + dw - 5 : curX + dw + 5) : curX + bw - 6;
+            out += `<line x1="${hx}" y1="${upBotY - 18}" x2="${hx}" y2="${upBotY - 6}" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>`;
+          }
+          if (bp.hasLed) {
+            out += `<line x1="${curX + 3}" y1="${upBotY + 1.5}" x2="${curX + bw - 3}" y2="${upBotY + 1.5}" stroke="#f59e0b" stroke-width="3"/>`;
+          }
+
+          // Hood above oven
+          if (bay.type === 'oven') {
+            out += `<polygon points="${curX + 4},${upBotY + 16} ${curX + bw - 4},${upBotY + 16} ${curX + bw * 0.72},${upBotY} ${curX + bw * 0.28},${upBotY}" fill="#94a3b8" stroke="#0f172a" stroke-width="1.1"/>`;
+            // Cooktop flame deck
+            out += `<rect x="${curX + 5}" y="${ctTopY - 4}" width="${bw - 10}" height="4" fill="#1e293b"/>`;
+          }
+          // Faucet above sink
+          if (bay.type === 'sink') {
+            const fcx = curX + bw / 2;
+            out += `<path d="M ${fcx - 3} ${ctTopY} V ${ctTopY - 18} Q ${fcx - 3} ${ctTopY - 26} ${fcx + 6} ${ctTopY - 26} Q ${fcx + 12} ${ctTopY - 26} ${fcx + 12} ${ctTopY - 16}" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>`;
+            out += `<line x1="${curX + 6}" y1="${ctTopY - 1}" x2="${curX + bw - 6}" y2="${ctTopY - 1}" stroke="#0284c7" stroke-width="2.2"/>`;
+          }
+
+          // Countertop
+          out += `<rect x="${curX}" y="${ctTopY}" width="${bw}" height="${ctPx}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>`;
+          // Lower cabinet box
+          const lowBoxH = lowHPx - ctPx - plinthPx;
+          out += `<rect x="${curX}" y="${ctBotY}" width="${bw}" height="${lowBoxH}" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>`;
+          out += `<rect x="${curX}" y="${baseY - plinthPx}" width="${bw}" height="${plinthPx}" fill="#64748b" stroke="#0f172a" stroke-width="1"/>`;
+
+          if (bay.type === 'drawers') {
+            const dc = Math.max(2, Math.min(4, bay.drawers || 3)), dh = lowBoxH / dc;
+            for (let d = 0; d < dc; d++) {
+              const dy = ctBotY + d * dh;
+              out += `<rect x="${curX + 2}" y="${dy + 2}" width="${Math.max(4, bw - 4)}" height="${Math.max(4, dh - 4)}" fill="#f8fafc" stroke="#334155" stroke-width="0.9"/>`;
+              out += `<line x1="${curX + bw / 2 - 8}" y1="${dy + dh / 2}" x2="${curX + bw / 2 + 8}" y2="${dy + dh / 2}" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>`;
+            }
+          } else if (bay.type === 'oven') {
+            out += `<rect x="${curX + 3}" y="${ctBotY + 3}" width="${bw - 6}" height="${lowBoxH - 6}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>`;
+            out += `<rect x="${curX + 5}" y="${ctBotY + 6}" width="${bw - 10}" height="10" fill="#334155"/>`;
+            for (let k = 0; k < 4; k++) out += `<circle cx="${curX + 12 + k * ((bw - 24) / 3)}" cy="${ctBotY + 11}" r="2" fill="#e2e8f0"/>`;
+            out += `<rect x="${curX + 7}" y="${ctBotY + 21}" width="${bw - 14}" height="${Math.max(12, lowBoxH - 30)}" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="0.9"/>`;
+          } else {
+            const lDoors = bw > 48 ? 2 : 1;
+            for (let d = 0; d < lDoors; d++) {
+              const dw = bw / lDoors;
+              out += `<rect x="${curX + d * dw}" y="${ctBotY}" width="${dw}" height="${lowBoxH}" fill="none" stroke="#334155" stroke-width="0.9"/>`;
+              const hx = lDoors === 2 ? (d === 0 ? curX + dw - 5 : curX + dw + 5) : curX + bw - 6;
+              out += `<line x1="${hx}" y1="${ctBotY + 8}" x2="${hx}" y2="${ctBotY + 22}" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>`;
+            }
+          }
+        }
+        out += dimH(curX, curX + bw, baseY + 24, `${bay.width} سم`, baseY + 2);
+        curX += bw;
+      });
+      out += dimH(frontX0, frontX0 + wPx, y0 - 26, `العرض ${bp.width} سم`, y0 - 2);
+      out += dimV(frontX0 - 26, y0, baseY, `الارتفاع الكلي ${bp.height} سم`, frontX0 - 2);
+      out += pillLabel(frontCx, 594, 'واجهة أمامية');
+
+      /* 2. Side Depth Section (Shows Upper 35 vs Lower 60 + 2cm Overhang + Plinth Recess) */
+      // Back Wall Hatch
+      out += `<rect x="${sideWallX - 8}" y="${y0 - 10}" width="8" height="${hPx + 20}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1"/>`;
+      // Upper cabinet
+      out += `<rect x="${sideWallX}" y="${y0}" width="${dUpPx}" height="${upHPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.6"/>`;
+      out += `<rect x="${sideWallX + tPx}" y="${y0 + tPx}" width="${Math.max(4, dUpPx - tPx * 2)}" height="${Math.max(6, upHPx - tPx * 2)}" fill="#fff" stroke="#0f3b6f" stroke-width="0.8"/>`;
+      out += `<line x1="${sideWallX + tPx}" y1="${y0 + upHPx * 0.5}" x2="${sideWallX + dUpPx - tPx}" y2="${y0 + upHPx * 0.5}" stroke="#0f3b6f" stroke-width="1.2"/>`;
+      if (bp.hasLed) out += `<rect x="${sideWallX + dUpPx - 9}" y="${upBotY}" width="7" height="3.5" fill="#f59e0b"/>`;
+      // Backsplash line
+      out += `<line x1="${sideWallX}" y1="${upBotY}" x2="${sideWallX}" y2="${ctTopY}" stroke="#0284c7" stroke-width="2.5"/>`;
+      // Countertop (+2cm overhang)
+      const overPx = Math.max(2, 2 * s);
+      out += `<rect x="${sideWallX}" y="${ctTopY}" width="${dLowPx + overPx}" height="${ctPx}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.3"/>`;
+      // Lower cabinet box
+      out += `<rect x="${sideWallX}" y="${ctBotY}" width="${dLowPx}" height="${lowHPx - ctPx - plinthPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.6"/>`;
+      out += `<rect x="${sideWallX + tPx}" y="${ctBotY + tPx}" width="${Math.max(6, dLowPx - tPx * 2)}" height="${Math.max(8, lowHPx - ctPx - plinthPx - tPx * 2)}" fill="#fff" stroke="#0f3b6f" stroke-width="0.8"/>`;
+      // Recessed plinth (toe-kick 5cm)
+      const kickPx = Math.max(3, 5 * s);
+      out += `<rect x="${sideWallX}" y="${baseY - plinthPx}" width="${Math.max(8, dLowPx - kickPx)}" height="${plinthPx}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.1"/>`;
+
+      out += dimH(sideWallX, sideWallX + dUpPx, y0 - 24, `علوي ${bp.upperDepth} سم`, y0 - 2);
+      out += dimH(sideWallX, sideWallX + dLowPx, baseY + 24, `سفلي ${bp.depth} سم`, baseY + 2);
+      out += dimV(sideWallX + dLowPx + 24, y0, upBotY, `علوي ${bp.upperHeight}`, sideWallX + dUpPx + 2);
+      out += dimV(sideWallX + dLowPx + 24, upBotY, ctTopY, `${bp.backsplashHeight} سم`, sideWallX + 2);
+      out += dimV(sideWallX + dLowPx + 24, ctTopY, baseY, `سفلي ${bp.lowerHeight}`, sideWallX + dLowPx + 2);
+      out += pillLabel(sideWallX + dLowPx / 2, 594, 'مقطع جانبي');
+
+      /* 3. Internal Cross-Section */
+      let sx = secX0;
+      bp.bays.forEach((bay) => {
+        const bw = (bay.width / baySum) * wPx;
+        if (bay.type === 'tall_fridge') {
+          out += `<rect x="${sx}" y="${y0}" width="${bw}" height="${hPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.5"/>`;
+          out += `<rect x="${sx + tPx}" y="${y0 + tPx}" width="${bw - tPx * 2}" height="${upHPx - tPx * 2}" fill="#fff" stroke="#0f3b6f" stroke-width="0.9"/>`;
+          out += `<line x1="${sx + tPx}" y1="${y0 + upHPx * 0.5}" x2="${sx + bw - tPx}" y2="${y0 + upHPx * 0.5}" stroke="#0f3b6f" stroke-width="1"/>`;
+          out += `<rect x="${sx + tPx}" y="${upBotY + tPx}" width="${bw - tPx * 2}" height="${hPx - upHPx - tPx * 2}" fill="#f8fafc" stroke="#475569" stroke-dasharray="4,3" stroke-width="1"/>`;
+          out += `<text x="${sx + bw / 2}" y="${ctTopY + 12}" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="700" fill="#475569">ثلاجة</text>`;
+        } else {
+          // Upper inner shelves
+          out += `<rect x="${sx}" y="${y0}" width="${bw}" height="${upHPx}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.3"/>`;
+          out += `<rect x="${sx + tPx}" y="${y0 + tPx}" width="${bw - tPx * 2}" height="${upHPx - tPx * 2}" fill="#fff" stroke="#0f3b6f" stroke-width="0.8"/>`;
+          out += `<line x1="${sx + tPx}" y1="${y0 + upHPx * 0.5}" x2="${sx + bw - tPx}" y2="${y0 + upHPx * 0.5}" stroke="#0f3b6f" stroke-width="1.1"/>`;
+          if (bp.hasLed) out += `<rect x="${sx + 2}" y="${upBotY + 1}" width="${bw - 4}" height="3" fill="#f59e0b"/>`;
+
+          // Countertop
+          out += `<rect x="${sx}" y="${ctTopY}" width="${bw}" height="${ctPx}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>`;
+          // Lower carcass
+          const lowBoxH = lowHPx - ctPx - plinthPx;
+          out += `<rect x="${sx}" y="${ctBotY}" width="${bw}" height="${lowBoxH}" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.3"/>`;
+          out += `<rect x="${sx + tPx}" y="${ctBotY + tPx}" width="${bw - tPx * 2}" height="${lowBoxH - tPx * 2}" fill="#fff" stroke="#0f3b6f" stroke-width="0.8"/>`;
+          out += `<rect x="${sx + tPx}" y="${baseY - plinthPx}" width="${bw - tPx * 2}" height="${plinthPx}" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="0.8"/>`;
+
+          if (bay.type === 'sink') {
+            // Sink bowl & U-trap plumbing
+            out += `<path d="M ${sx + 7} ${ctBotY} V ${ctBotY + 18} H ${sx + bw - 7} V ${ctBotY}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>`;
+            const px = sx + bw / 2;
+            out += `<path d="M ${px} ${ctBotY + 18} V ${ctBotY + 34} Q ${px} ${ctBotY + 42} ${px + 7} ${ctBotY + 42} Q ${px + 13} ${ctBotY + 42} ${px + 13} ${ctBotY + 34} V ${ctBotY + 30}" fill="none" stroke="#475569" stroke-width="2"/>`;
+            out += `<circle cx="${px - 10}" cy="${ctBotY + 44}" r="2.2" fill="#0284c7"/><circle cx="${px + 10}" cy="${ctBotY + 44}" r="2.2" fill="#dc2626"/>`;
+          } else if (bay.type === 'oven') {
+            out += `<rect x="${sx + tPx + 3}" y="${ctBotY + tPx + 3}" width="${bw - tPx * 2 - 6}" height="${lowBoxH * 0.65}" fill="#f1f5f9" stroke="#334155" stroke-width="1.2"/>`;
+            out += `<line x1="${sx + 8}" y1="${ctBotY + lowBoxH * 0.36}" x2="${sx + bw - 8}" y2="${ctBotY + lowBoxH * 0.36}" stroke="#64748b" stroke-dasharray="3,2" stroke-width="1"/>`;
+            out += `<rect x="${sx + tPx + 3}" y="${ctBotY + lowBoxH * 0.72}" width="${bw - tPx * 2 - 6}" height="${lowBoxH * 0.22}" fill="#f8fafc" stroke="#0f3b6f" stroke-width="0.9"/>`;
+          } else if (bay.type === 'drawers') {
+            const dc = Math.max(2, Math.min(4, bay.drawers || 3)), dh = (lowBoxH - tPx * 2) / dc;
+            for (let d = 0; d < dc; d++) {
+              const dy = ctBotY + tPx + d * dh;
+              out += `<rect x="${sx + tPx + 2}" y="${dy + 2}" width="${bw - tPx * 2 - 4}" height="${Math.max(4, dh - 4)}" fill="#f8fafc" stroke="#0f3b6f" stroke-width="0.9"/>`;
+              out += `<line x1="${sx + 6}" y1="${dy + dh / 2}" x2="${sx + bw - 6}" y2="${dy + dh / 2}" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="0.8"/>`;
+            }
+          } else {
+            out += `<line x1="${sx + tPx}" y1="${ctBotY + lowBoxH * 0.5}" x2="${sx + bw - tPx}" y2="${ctBotY + lowBoxH * 0.5}" stroke="#0f3b6f" stroke-width="1.2"/>`;
+          }
+        }
+        sx += bw;
+      });
+
+      out += leaderCallout(secX0 + wPx * 0.35, y0 + 2, secX0 + wPx * 0.35 + 16, y0 - 24, `علوي عمق ${bp.upperDepth} سم`, 'start');
+      if (bp.hasLed) out += leaderCallout(secX0 + wPx * 0.45, upBotY + 2, secX0 - 18, upBotY + 12, 'شريط LED', 'end');
+      out += leaderCallout(secX0 + wPx * 0.72, ctTopY + ctPx / 2, secX0 + wPx + 18, ctTopY - 12, `رخام ${bp.counterThickness} سم`, 'start');
+      out += leaderCallout(secX0 + wPx - 14, baseY - plinthPx / 2, secX0 + wPx + 18, baseY + 16, 'نعلة 10 سم', 'start');
+
+      out += renderDetailCircle(1092, 345, 42, 'counter', secX0 + wPx - 3, ctTopY + ctPx / 2, 'مقطع الرخام و LED');
+      out += renderDetailCircle(1092, 488, 42, 'slide', secX0 + wPx - tPx - 2, baseY - plinthPx - 28, bp.softClose ? 'سكة درج هادئة' : 'سكة درج قياسية');
+      out += pillLabel(secCx, 594, 'مقطع داخلي');
+      return { svg: out, scale: s };
+    }
+
+    /* ======================== 4. TABLE / DESK VIEWS ======================== */
+    function renderTableViews(bp) {
+      const s = Math.min(290 / bp.width, 220 / Math.max(bp.height, bp.depth));
+      const wPx = bp.width * s, hPx = bp.height * s, dPx = bp.depth * s;
+      const topT = Math.max(6, bp.boardThickness * s), legW = Math.max(7, Math.min(14, 6 * s)), apronH = Math.max(10, 9 * s);
+      const baseY = 475, y0 = baseY - hPx;
+      const frontCx = 230, frontX0 = frontCx - wPx / 2;
+      const sideCx = 515, sideX0 = sideCx - dPx / 2;
+      const planCx = 825, planX0 = planCx - wPx / 2, planY0 = 370 - dPx / 2;
+
+      let out = '';
+      out += `<rect x="${frontX0}" y="${y0}" width="${wPx}" height="${topT}" fill="#dbeafe" stroke="#0f172a" stroke-width="1.6"/>`;
+      out += `<rect x="${frontX0 + legW}" y="${y0 + topT}" width="${legW}" height="${hPx - topT}" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>`;
+      out += `<rect x="${frontX0 + wPx - legW * 2}" y="${y0 + topT}" width="${legW}" height="${hPx - topT}" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>`;
+      out += `<rect x="${frontX0 + legW * 2}" y="${y0 + topT}" width="${wPx - legW * 4}" height="${apronH}" fill="#f1f5f9" stroke="#334155" stroke-width="1.1"/>`;
+      if (bp.hasPedestal) {
+        const pedW = Math.min(wPx * 0.3, 45 * s), pedH = (hPx - topT) * 0.62, pedX = frontX0 + wPx - legW * 2 - pedW;
+        out += `<rect x="${pedX}" y="${y0 + topT}" width="${pedW}" height="${pedH}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
+        for (let i = 0; i < 3; i++) {
+          const dy = y0 + topT + (pedH / 3) * i;
+          out += `<line x1="${pedX}" y1="${dy}" x2="${pedX + pedW}" y2="${dy}" stroke="#334155" stroke-width="1"/>`;
+          out += `<line x1="${pedX + pedW / 2 - 8}" y1="${dy + pedH / 6}" x2="${pedX + pedW / 2 + 8}" y2="${dy + pedH / 6}" stroke="#0f172a" stroke-width="2"/>`;
+        }
+      }
+      out += dimH(frontX0, frontX0 + wPx, y0 - 26, `العرض ${bp.width} سم`, y0 - 2);
+      out += dimV(frontX0 - 26, y0, baseY, `الارتفاع ${bp.height} سم`, frontX0 - 2);
+      out += leaderCallout(frontX0 + wPx * 0.65, y0 + topT / 2, frontX0 + wPx * 0.65 + 22, y0 - 44, `سطح ${bp.boardThickness} سم`, 'start');
+      out += pillLabel(frontCx, 594, 'واجهة أمامية');
+
+      out += `<rect x="${sideX0}" y="${y0}" width="${dPx}" height="${topT}" fill="#dbeafe" stroke="#0f172a" stroke-width="1.6"/>`;
+      out += `<rect x="${sideX0 + legW}" y="${y0 + topT}" width="${legW}" height="${hPx - topT}" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>`;
+      out += `<rect x="${sideX0 + dPx - legW * 2}" y="${y0 + topT}" width="${legW}" height="${hPx - topT}" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>`;
+      out += `<rect x="${sideX0 + legW * 2}" y="${y0 + topT}" width="${dPx - legW * 4}" height="${apronH}" fill="#f1f5f9" stroke="#334155" stroke-width="1.1"/>`;
+      out += dimH(sideX0, sideX0 + dPx, y0 - 26, `العمق ${bp.depth} سم`, y0 - 2);
+      out += dimV(sideX0 - 26, y0, baseY, `الارتفاع ${bp.height} سم`, sideX0 - 2);
+      out += pillLabel(sideCx, 594, 'منظر جانبي');
+
+      out += `<rect x="${planX0}" y="${planY0}" width="${wPx}" height="${dPx}" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>`;
+      for (let g = 1; g < 6; g++) out += `<line x1="${planX0 + 4}" y1="${planY0 + (dPx / 6) * g}" x2="${planX0 + wPx - 4}" y2="${planY0 + (dPx / 6) * g}" stroke="#cbd5e1" stroke-width="0.7"/>`;
+      const lg = Math.max(8, 6 * s);
+      [[planX0 + lg, planY0 + lg], [planX0 + wPx - lg * 2, planY0 + lg], [planX0 + lg, planY0 + dPx - lg * 2], [planX0 + wPx - lg * 2, planY0 + dPx - lg * 2]].forEach(([lx, ly]) => {
+        out += `<rect x="${lx}" y="${ly}" width="${lg}" height="${lg}" fill="none" stroke="#0284c7" stroke-dasharray="3,2" stroke-width="1.1"/>`;
+      });
+      out += dimH(planX0, planX0 + wPx, planY0 - 24, `الطول / العرض ${bp.width} سم`, planY0 - 2);
+      out += dimV(planX0 - 24, planY0, planY0 + dPx, `العمق ${bp.depth} سم`, planX0 - 2);
+      out += pillLabel(planCx, 594, 'مسقط أفقي');
+
+      out += renderDetailCircle(1092, 345, 42, 'pvc', planX0 + wPx - 2, planY0 + 18, `حافة ${bp.edgeBanding}`);
+      out += renderDetailCircle(1092, 488, 42, 'joint', planX0 + wPx - lg * 1.5, planY0 + dPx - lg * 1.5, 'وصلة تثبيت الأرجل');
+      return { svg: out, scale: s };
+    }
+
+    /* ======================== 5. CHAIR VIEWS ======================== */
+    function renderChairViews(bp) {
+      const s = Math.min(200 / bp.width, 280 / bp.height, 200 / bp.depth);
+      const wPx = bp.width * s, hPx = bp.height * s, dPx = bp.depth * s;
+      const seatH = 45 * s, baseY = 515, y0 = baseY - hPx, seatY = baseY - seatH;
+      const legW = Math.max(7, 4.2 * s), seatT = Math.max(7, 3.8 * s);
+      const frontCx = 230, frontX0 = frontCx - wPx / 2;
+      const sideCx = 520, sideX0 = sideCx - dPx / 2;
+      const planCx = 825, planX0 = planCx - wPx / 2, planY0 = 375 - dPx / 2;
+
+      let out = '';
+      out += `<rect x="${frontX0 + 4}" y="${y0}" width="${legW}" height="${hPx}" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>`;
+      out += `<rect x="${frontX0 + wPx - legW - 4}" y="${y0}" width="${legW}" height="${hPx}" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>`;
+      const slatAreaH = seatY - y0 - 20;
+      for (let i = 0; i < 3; i++) {
+        out += `<rect x="${frontX0 + 4 + legW}" y="${y0 + 8 + i * (slatAreaH / 3)}" width="${wPx - 8 - legW * 2}" height="${Math.max(12, slatAreaH * 0.22)}" fill="#dbeafe" stroke="#0f172a" stroke-width="1.2"/>`;
+      }
+      out += `<rect x="${frontX0}" y="${seatY - seatT}" width="${wPx}" height="${seatT}" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>`;
+      out += `<rect x="${frontX0 + 4 + legW}" y="${baseY - 40}" width="${wPx - 8 - legW * 2}" height="7" fill="#fff" stroke="#0f172a" stroke-width="1.1"/>`;
+      out += dimH(frontX0, frontX0 + wPx, y0 - 24, `العرض ${bp.width} سم`, y0 - 2);
+      out += dimV(frontX0 - 26, y0, baseY, `الارتفاع ${bp.height} سم`, frontX0 - 2);
+      out += pillLabel(frontCx, 594, 'واجهة أمامية');
+
+      const tilt = 14;
+      out += `<polygon points="${sideX0 + 8},${baseY} ${sideX0 + 8 + legW},${baseY} ${sideX0 + 8 + legW},${seatY} ${sideX0 - tilt + legW},${y0} ${sideX0 - tilt},${y0} ${sideX0 + 8},${seatY}" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>`;
+      out += `<rect x="${sideX0 + dPx - legW - 4}" y="${seatY}" width="${legW}" height="${seatH}" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>`;
+      out += `<rect x="${sideX0}" y="${seatY - seatT}" width="${dPx}" height="${seatT}" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>`;
+      out += `<rect x="${sideX0 + 8 + legW}" y="${baseY - 40}" width="${dPx - 12 - legW * 2}" height="7" fill="#fff" stroke="#0f172a" stroke-width="1.1"/>`;
+      out += dimH(sideX0, sideX0 + dPx, baseY + 24, `العمق ${bp.depth} سم`, baseY + 2);
+      out += dimV(sideX0 + dPx + 24, seatY - seatT, baseY, 'ارتفاع المقعد 45 سم', sideX0 + dPx + 2);
+      out += pillLabel(sideCx, 594, 'منظر جانبي');
+
+      out += `<rect x="${planX0}" y="${planY0}" width="${wPx}" height="${dPx}" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.7"/>`;
+      out += `<rect x="${planX0 + 4}" y="${planY0 + 3}" width="${wPx - 8}" height="14" rx="4" fill="#dbeafe" stroke="#0f172a" stroke-width="1.2"/>`;
+      out += dimH(planX0, planX0 + wPx, planY0 - 24, `العرض ${bp.width} سم`, planY0 - 2);
+      out += dimV(planX0 - 24, planY0, planY0 + dPx, `العمق ${bp.depth} سم`, planX0 - 2);
+      out += pillLabel(planCx, 594, 'مسقط أفقي');
+
+      out += renderDetailCircle(1092, 345, 42, 'joint', sideX0 + 12, seatY, 'وصلة تعشيق خشبية');
+      out += renderDetailCircle(1092, 488, 42, 'pvc', planX0 + wPx - 2, planY0 + dPx * 0.5, 'حافة مقعد ناعمة');
+      return { svg: out, scale: s };
+    }
+
+    /* ======================== MAIN SHEET RENDER ======================== */
+    function renderBlueprint() {
+      const svg = document.getElementById('blueprintSvg');
+      const today = formatToday();
+      let viewsRes;
+      if (blueprint.type === 'kitchen') viewsRes = renderKitchenViews(blueprint);
+      else if (blueprint.type === 'l_wardrobe') viewsRes = renderLWardrobeViews(blueprint);
+      else if (blueprint.type === 'table') viewsRes = renderTableViews(blueprint);
+      else if (blueprint.type === 'chair') viewsRes = renderChairViews(blueprint);
+      else viewsRes = renderWardrobeViews(blueprint);
+
+      const scaleStr = computeScaleLabel(viewsRes.scale);
+      const dimsText = blueprint.type === 'l_wardrobe'
+        ? `أ:${blueprint.width} × ب:${blueprint.widthB} × ارتفاع ${blueprint.height} × عمق ${blueprint.depth} سم`
+        : blueprint.type === 'kitchen'
+          ? `عرض ${blueprint.width} × ارتفاع ${blueprint.height} × عمق ${blueprint.depth}/${blueprint.upperDepth} سم`
+          : `العرض ${blueprint.width} × الارتفاع ${blueprint.height} × العمق ${blueprint.depth} سم`;
+
+      const isCabinetType = ['wardrobe', 'l_wardrobe', 'kitchen', 'cabinet'].includes(blueprint.type);
+
+      const notes = [
+        '1. جميع الأبعاد بالسنتيمتر (سم).',
+        `2. الخامة: ${blueprint.material} (${blueprint.boardThickness} سم).`,
+        blueprint.type === 'kitchen'
+          ? `3. التقسيم الرأسي: سفلي ${blueprint.lowerHeight} + بلاط ${blueprint.backsplashHeight} + علوي ${blueprint.upperHeight} سم.`
+          : isCabinetType
+            ? (blueprint.hasLed ? '3. إضاءة LED داخلية للرفوف والأقسام.' : '3. بدون إضاءة داخلية (قابلة للإضافة).')
+            : `3. الحواف: تشطيب ناعم بشريط ${blueprint.edgeBanding}.`,
+        isCabinetType
+          ? (blueprint.softClose ? '4. مفصلات إغلاق هادي وسكة درج معدنية.' : '4. مفصلات وسكك قياسية عالية التحمل.')
+          : '4. توصيلات تعشيق ومسامير مخفية عالية الثبات.',
+        blueprint.type === 'l_wardrobe'
+          ? `5. صافي الضلع أ (${blueprint.width - blueprint.depth}) وب (${blueprint.widthB - blueprint.depth}) بعد خصم الركن.`
+          : '5. مجموع تقسيمات العرض مطابق تماماً للمقاس الكلي.'
+      ];
+
+      const materialMini = `
+        <g transform="translate(318, 712)">
+          <polygon points="0,12 58,-4 90,14 32,30" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+          <polygon points="0,12 32,30 32,62 0,44" fill="url(#mdfCore)" stroke="#0f172a" stroke-width="1"/>
+          <polygon points="32,30 90,14 90,46 32,62" fill="#0284c7" opacity="0.28" stroke="#0f172a" stroke-width="1"/>
+          <line x1="65" y1="8" x2="112" y2="8" stroke="#0f3b6f" stroke-width="0.9"/>
+          <circle cx="65" cy="8" r="2" fill="#0f3b6f"/>
+          <text x="116" y="12" font-family="${FONT_STACK}" font-size="10.2" font-weight="700" fill="#0f172a">${esc(blueprint.boardThickness)} سم</text>
+          <line x1="78" y1="40" x2="112" y2="40" stroke="#0f3b6f" stroke-width="0.9"/>
+          <circle cx="78" cy="40" r="2" fill="#0f3b6f"/>
+          <text x="116" y="44" font-family="${FONT_STACK}" font-size="10.2" font-weight="700" fill="#0f172a">${esc(blueprint.type === 'kitchen' ? 'رخام ' + blueprint.counterThickness + ' سم' : 'حافة ' + blueprint.edgeBanding)}</text>
+        </g>`;
+
+      const jointMini = blueprint.type === 'l_wardrobe' ? `
+        <g transform="translate(532, 708)">
+          <path d="M16,10 H72 V28 H34 V68 H16 Z" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.3"/>
+          <text x="54" y="54" text-anchor="middle" font-family="${FONT_STACK}" font-size="11" font-weight="800" fill="#0f3b6f">90°</text>
+          <text x="48" y="88" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="10.5" font-weight="700" fill="#0f172a">تثبيت الركن</text>
+        </g>` : isCabinetType ? `
+        <g transform="translate(530, 710)">
+          <path d="M12,6 H34 V32 H80 V54 H34 V72 H12 Z" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.3"/>
+          <line x1="56" y1="54" x2="56" y2="74" stroke="#0f3b6f" stroke-width="0.9"/>
+          <circle cx="56" cy="54" r="2.2" fill="#0f3b6f"/>
+          <text x="56" y="88" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="10.5" font-weight="700" fill="#0f172a">قاعدة سفلية</text>
+        </g>` : `
+        <g transform="translate(530, 712)">
+          <rect x="18" y="8" width="18" height="60" fill="#dbeafe" stroke="#0f3b6f" stroke-width="1.2"/>
+          <rect x="36" y="14" width="46" height="16" fill="url(#hatch)" stroke="#0f3b6f" stroke-width="1.2"/>
+          <circle cx="27" cy="22" r="2.5" fill="#0f172a"/>
+          <text x="48" y="86" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="10.5" font-weight="700" fill="#0f172a">وصلة تثبيت</text>
+        </g>`;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#0f3b6f"/>
+          </marker>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#64748b" stroke-width="1.1"/>
+          </pattern>
+          <pattern id="tileGrid" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#f8fafc"/>
+            <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+          </pattern>
+          <pattern id="mdfCore" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" fill="#fef3c7"/>
+            <circle cx="1.5" cy="2" r="0.8" fill="#b45309" opacity="0.5"/>
+            <circle cx="4.5" cy="4.5" r="0.7" fill="#92400e" opacity="0.5"/>
+          </pattern>
+        </defs>
+
+        <rect x="0" y="0" width="1200" height="848" fill="#ffffff"/>
+        <rect x="16" y="16" width="1168" height="816" fill="none" stroke="#0f3b6f" stroke-width="2.5"/>
+        <rect x="22" y="22" width="1156" height="804" fill="none" stroke="#0f3b6f" stroke-width="0.9"/>
+
+        <line x1="22" y1="124" x2="1178" y2="124" stroke="#0f3b6f" stroke-width="1.6"/>
+        <rect x="38" y="38" width="184" height="70" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="130" y="59" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="11.5" font-weight="700" fill="#0f3b6f">رقم اللوحة: ${esc(blueprint.drawingNo)}</text>
+        <text x="130" y="79" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="11.5" font-weight="700" fill="#334155">المقياس: ${esc(scaleStr)}</text>
+        <text x="130" y="97" text-anchor="middle" font-family="${FONT_STACK}" font-size="10.5" fill="#64748b">${esc(today)}</text>
+
+        <text x="600" y="64" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="24" font-weight="800" fill="#0f3b6f">${esc(blueprint.title)} - مخطط أوتوكاد 2D</text>
+        <line x1="365" y1="76" x2="835" y2="76" stroke="#0284c7" stroke-width="2"/>
+        <text x="600" y="102" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="13" font-weight="700" fill="#334155">الأبعاد النموذجية والتفاصيل التنفيذية — ${esc(dimsText)}</text>
+
+        ${renderBrandLogoInSVG(1078, 56, 136, 52)}
+        <text x="1078" y="100" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="13.5" font-weight="800" fill="#0f3b6f">${esc(settings.companyName)}</text>
+        <text x="1078" y="116" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="600" fill="#475569">${esc(settings.tagline)}</text>
+
+        ${viewsRes.svg}
+
+        <line x1="22" y1="650" x2="1178" y2="650" stroke="#0f3b6f" stroke-width="1.8"/>
+        <line x1="295" y1="650" x2="295" y2="826" stroke="#0f3b6f" stroke-width="1"/>
+        <line x1="498" y1="650" x2="498" y2="826" stroke="#0f3b6f" stroke-width="1"/>
+        <line x1="665" y1="650" x2="665" y2="826" stroke="#0f3b6f" stroke-width="1"/>
+        <line x1="985" y1="650" x2="985" y2="826" stroke="#0f3b6f" stroke-width="1"/>
+
+        <text x="278" y="676" text-anchor="end" direction="rtl" font-family="${FONT_STACK}" font-size="13" font-weight="800" fill="#0f3b6f">ملاحظات عامة:</text>
+        ${notes.map((n, i) => `<text x="278" y="${701 + i * 22}" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="9.7" font-weight="600" fill="#1e293b">${esc(n)}</text>`).join('')}
+
+        <text x="396" y="676" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="13" font-weight="800" fill="#0f3b6f">تفاصيل المواد</text>
+        ${materialMini}
+
+        <text x="582" y="676" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="13" font-weight="800" fill="#0f3b6f">${blueprint.type === 'l_wardrobe' ? 'زاوية الركن' : (isCabinetType ? 'قطاع قاعدة سفلية' : 'تفصيل التجميع')}</text>
+        ${jointMini}
+
+        ${[
+          ['المشروع:', blueprint.title],
+          ['النوع:', 'مخطط أوتوكاد 2D - تفصيل نجاري'],
+          ['الأبعاد:', dimsText],
+          ['التاريخ:', today],
+          ['المقياس:', scaleStr],
+          ['رقم اللوحة:', blueprint.drawingNo]
+        ].map(([k, v], i) => {
+          const ry = 656 + i * 27.5;
+          return `
+            <rect x="665" y="${ry}" width="320" height="27.5" fill="none" stroke="#94a3b8" stroke-width="0.7"/>
+            <rect x="900" y="${ry}" width="85" height="27.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/>
+            <text x="978" y="${ry + 18}" text-anchor="end" direction="rtl" font-family="${FONT_STACK}" font-size="11" font-weight="800" fill="#0f3b6f">${esc(k)}</text>
+            <text x="891" y="${ry + 18}" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="${FONT_STACK}" font-size="9.9" font-weight="600" fill="#0f172a">${esc(v)}</text>`;
+        }).join('')}
+
+        <text x="1082" y="676" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="12.5" font-weight="800" fill="#0f3b6f">تصميم وتنفيذ:</text>
+        ${renderBrandLogoInSVG(1082, 725, 130, 58)}
+        <text x="1082" y="778" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="14" font-weight="800" fill="#0f3b6f">${esc(settings.companyName)}</text>
+        <text x="1082" y="796" text-anchor="middle" direction="rtl" font-family="${FONT_STACK}" font-size="9.5" font-weight="600" fill="#475569">${esc(settings.tagline)}</text>
+        ${settings.phone ? `<text x="1082" y="814" text-anchor="middle" font-family="${FONT_STACK}" font-size="10.5" font-weight="700" fill="#0284c7">☎ ${esc(settings.phone)}</text>` : ''}
+      `;
+
+      document.getElementById('sheetSummary').textContent = `${blueprint.title} — ${dimsText}`;
+    }
+
+    /* ======================== MANUAL CONTROLS ======================== */
+    function fillFormFromBlueprint() {
+      document.getElementById('inpType').value = blueprint.type;
+      document.getElementById('inpTitle').value = blueprint.title;
+      document.getElementById('inpWidth').value = blueprint.width;
+      document.getElementById('inpWidthB').value = blueprint.widthB;
+      document.getElementById('inpHeight').value = blueprint.height;
+      document.getElementById('inpDepth').value = blueprint.depth;
+      document.getElementById('inpLowerHeight').value = blueprint.lowerHeight;
+      document.getElementById('inpBacksplashHeight').value = blueprint.backsplashHeight;
+      document.getElementById('inpUpperHeight').value = blueprint.upperHeight;
+      document.getElementById('inpUpperDepth').value = blueprint.upperDepth;
+      document.getElementById('inpCounterThick').value = blueprint.counterThickness;
+      document.getElementById('inpBoardThick').value = blueprint.boardThickness;
+      document.getElementById('inpMaterial').value = blueprint.material;
+      document.getElementById('inpDrawingNo').value = blueprint.drawingNo;
+      document.getElementById('inpLed').checked = blueprint.hasLed;
+      document.getElementById('inpSoftClose').checked = blueprint.softClose;
+      document.getElementById('inpHasPedestal').checked = blueprint.hasPedestal;
+
+      const isL = blueprint.type === 'l_wardrobe';
+      const isK = blueprint.type === 'kitchen';
+      const hasBays = ['wardrobe', 'l_wardrobe', 'kitchen', 'cabinet'].includes(blueprint.type);
+
+      document.getElementById('lblWidth').textContent = isL ? 'الضلع (أ) (سم)' : 'العرض (سم)';
+      document.getElementById('lblDepth').textContent = isK ? 'عمق السفلي' : 'العمق (سم)';
+      document.getElementById('widthBWrap').style.display = isL ? 'block' : 'none';
+      document.getElementById('kitchenFieldsWrap').style.display = isK ? 'block' : 'none';
+      document.getElementById('tableDrawersWrap').style.display = blueprint.type === 'table' ? 'flex' : 'none';
+      document.getElementById('baysCard').style.display = hasBays ? 'block' : 'none';
+      document.getElementById('baysBCard').style.display = isL ? 'block' : 'none';
+      document.getElementById('baysCardTitle').textContent = isL ? '🧩 تقسيمات الضلع (أ) بعد الركن' : (isK ? '🧩 وحدات المطبخ (من اليسار لليمين)' : '🧩 تقسيمات الداخل');
+
+      renderBaysEditor('A');
+      if (isL) renderBaysEditor('B');
+    }
+
+    function onTypeChange() {
+      const t = document.getElementById('inpType').value;
+      blueprint = normalizeBlueprint({ type: t });
+      fillFormFromBlueprint();
+      renderBlueprint();
+    }
+
+    function syncManual(source = '') {
+      const type = document.getElementById('inpType').value;
+      const prevW = blueprint.width, prevWB = blueprint.widthB, prevD = blueprint.depth;
+      const newW = Math.round(clampNum(document.getElementById('inpWidth').value, 30, 800, blueprint.width));
+      const newWB = Math.round(clampNum(document.getElementById('inpWidthB').value, 110, 600, blueprint.widthB));
+      const newD = Math.round(clampNum(document.getElementById('inpDepth').value, 20, 200, blueprint.depth));
+
+      blueprint = normalizeBlueprint({
+        ...blueprint,
+        type,
+        title: document.getElementById('inpTitle').value,
+        width: newW,
+        widthB: newWB,
+        height: document.getElementById('inpHeight').value,
+        depth: newD,
+        lowerHeight: document.getElementById('inpLowerHeight').value,
+        backsplashHeight: document.getElementById('inpBacksplashHeight').value,
+        upperHeight: document.getElementById('inpUpperHeight').value,
+        upperDepth: document.getElementById('inpUpperDepth').value,
+        counterThickness: document.getElementById('inpCounterThick').value,
+        boardThickness: document.getElementById('inpBoardThick').value,
+        material: document.getElementById('inpMaterial').value,
+        drawingNo: document.getElementById('inpDrawingNo').value,
+        hasLed: document.getElementById('inpLed').checked,
+        softClose: document.getElementById('inpSoftClose').checked,
+        hasPedestal: document.getElementById('inpHasPedestal').checked,
+        _heightEdited: source === 'height',
+        _keepRawBays: prevW === newW && (type !== 'l_wardrobe' || prevD === newD),
+        _keepRawBaysB: prevWB === newWB && prevD === newD
+      });
+
+      if (type === 'kitchen') {
+        document.getElementById('inpHeight').value = blueprint.height;
+        document.getElementById('inpUpperHeight').value = blueprint.upperHeight;
+      }
+      renderBaysEditor('A');
+      if (type === 'l_wardrobe') renderBaysEditor('B');
+      renderBlueprint();
+    }
+
+    function renderBaysEditor(arm) {
+      const isB = arm === 'B';
+      const list = isB ? blueprint.baysB : blueprint.bays;
+      const wrap = document.getElementById(isB ? 'baysBEditor' : 'baysEditor');
+      const badge = document.getElementById(isB ? 'bayBSumBadge' : 'baySumBadge');
+      const targetW = blueprint.type === 'l_wardrobe'
+        ? (isB ? blueprint.widthB - blueprint.depth : blueprint.width - blueprint.depth)
+        : blueprint.width;
+
+      const baySum = list.reduce((s, b) => s + Number(b.width || 0), 0);
+      badge.textContent = `${baySum} / ${targetW} سم`;
+      badge.className = 'sum-pill ' + (baySum === targetW ? 'ok' : 'bad');
+
+      const isK = blueprint.type === 'kitchen';
+      wrap.innerHTML = list.map((b, i) => `
+        <div class="bay-item">
+          <div class="bay-head">
+            <span>وحدة / قسم ${i + 1}</span>
+            ${list.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeBay('${arm}', ${i})">حذف</button>` : ''}
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="field">العرض (سم)</label>
+              <input type="number" min="25" max="400" value="${b.width}" onchange="updateBay('${arm}', ${i}, 'width', this.value)" />
+            </div>
+            <div>
+              <label class="field">النوع</label>
+              <select onchange="updateBay('${arm}', ${i}, 'type', this.value)">
+                ${isK ? `
+                  <option value="doors" ${b.type==='doors'?'selected':''}>ضلف برف</option>
+                  <option value="drawers" ${b.type==='drawers'?'selected':''}>أدراج سفلية</option>
+                  <option value="sink" ${b.type==='sink'?'selected':''}>حوض غسيل</option>
+                  <option value="oven" ${b.type==='oven'?'selected':''}>فرن وموقد</option>
+                  <option value="tall_fridge" ${b.type==='tall_fridge'?'selected':''}>خزانة ثلاجة</option>
+                ` : `
+                  <option value="open" ${b.type==='open'?'selected':''}>رفوف مفتوحة</option>
+                  <option value="shelves" ${b.type==='shelves'?'selected':''}>رفوف بباب</option>
+                  <option value="hanging" ${b.type==='hanging'?'selected':''}>تعليق طويل</option>
+                  <option value="double_hanging" ${b.type==='double_hanging'?'selected':''}>تعليق مزدوج</option>
+                  <option value="drawers_hanging" ${b.type==='drawers_hanging'?'selected':''}>تعليق + أدراج</option>
+                  <option value="drawers" ${b.type==='drawers'?'selected':''}>أدراج فقط</option>
+                `}
+              </select>
+            </div>
+            <div>
+              <label class="field">${b.type.includes('drawers') ? 'عدد الأدراج' : 'عدد الرفوف'}</label>
+              <input type="number" min="0" max="8" value="${b.type.includes('drawers') ? b.drawers : b.shelves}" onchange="updateBay('${arm}', ${i}, '${b.type.includes('drawers') ? 'drawers' : 'shelves'}', this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateBay(arm, idx, key, val) {
+      const list = arm === 'B' ? blueprint.baysB : blueprint.bays;
+      list[idx][key] = key === 'type' ? val : Math.max(key === 'width' ? 25 : 0, Math.round(Number(val) || 0));
+      renderBaysEditor(arm);
+      renderBlueprint();
+    }
+
+    function addBay(arm) {
+      const list = arm === 'B' ? blueprint.baysB : blueprint.bays;
+      if (list.length >= 8) return showToast('الحد الأقصى 8 أقسام لكل ضلع');
+      list.push(blueprint.type === 'kitchen'
+        ? { width: 60, type: 'doors', shelves: 2, drawers: 0 }
+        : { width: 50, type: 'shelves', shelves: 4, drawers: 0 });
+      autoBalanceBays(arm);
+    }
+
+    function removeBay(arm, idx) {
+      const list = arm === 'B' ? blueprint.baysB : blueprint.bays;
+      if (list.length <= 1) return;
+      list.splice(idx, 1);
+      autoBalanceBays(arm);
+    }
+
+    function autoBalanceBays(arm) {
+      blueprint = normalizeBlueprint({
+        ...blueprint,
+        _keepRawBays: arm !== 'A',
+        _keepRawBaysB: arm !== 'B'
+      });
+      renderBaysEditor(arm);
+      renderBlueprint();
+      const targetW = blueprint.type === 'l_wardrobe'
+        ? (arm === 'B' ? blueprint.widthB - blueprint.depth : blueprint.width - blueprint.depth)
+        : blueprint.width;
+      showToast(`تمت موازنة الأقسام بدقة لتساوي ${targetW} سم`);
+    }
+
+    /* ======================== VOICE RECOGNITION ======================== */
+    function initSpeech() {
+      const btn = document.getElementById('btnMic');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btn.onclick = () => showToast('استخدم Google Chrome أو Microsoft Edge لدعم الأوامر الصوتية');
+        return;
+      }
+      btn.onclick = () => {
+        if (isRecording && recognition) { recognition.stop(); return; }
+        recognition = new SR();
+        recognition.lang = settings.voiceLang || 'ar-BH';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        let finalText = '';
+        recognition.onstart = () => {
+          isRecording = true; btn.classList.add('recording');
+          document.getElementById('micStatus').textContent = '🔴 جاري الاستماع... تحدّث الآن';
+        };
+        recognition.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
+            else interim += e.results[i][0].transcript;
+          }
+          document.getElementById('commandInput').value = (finalText + interim).trim();
+        };
+        recognition.onerror = (e) => {
+          document.getElementById('micStatus').textContent = 'تعذر الوصول للميكروفون (' + e.error + ')';
+        };
+        recognition.onend = () => {
+          isRecording = false; btn.classList.remove('recording');
+          document.getElementById('micStatus').textContent = 'اضغط الميكروفون أو اكتب وصف الأثاث بالمقاسات';
+          if (finalText.trim().length > 3) processCommand();
+        };
+        recognition.start();
+      };
+    }
+
+    function useExample(txt) {
+      document.getElementById('commandInput').value = txt;
+      processCommand();
+    }
+
+    /* ======================== GEMINI AI + LOCAL ARABIC PARSER ======================== */
+    async function processCommand() {
+      const rawText = toEnDigits(document.getElementById('commandInput').value.trim());
+      if (!rawText) return showToast('اكتب أو قل وصف الأثاث أولاً');
+
+      const isEdit = document.getElementById('chkEditCurrent').checked;
+      const btn = document.getElementById('btnRunCommand');
+      const fb = document.getElementById('aiFeedback');
+      btn.disabled = true; btn.textContent = '⏳ جاري التحليل والرسم...';
+      fb.className = 'ai-feedback show';
+      fb.textContent = settings.apiKey ? 'جاري إرسال الأمر إلى Gemini AI...' : 'جاري التحليل بالمحرك العربي المحلي...';
+
+      try {
+        let parsed, summary;
+        if (settings.apiKey && settings.apiKey.trim().length > 10) {
+          const res = await callGeminiAI(rawText, isEdit ? blueprint : null);
+          parsed = normalizeBlueprint(res.blueprint);
+          summary = `✨ Gemini AI: ${res.explanation || 'تم رسم المخطط بدقة وموازنة المقاسات.'}`;
+          fb.className = 'ai-feedback show ok';
+        } else {
+          parsed = normalizeBlueprint(localArabicParser(rawText, isEdit ? blueprint : null));
+          summary = `⚙️ المحلل المحلي: تم رسم "${parsed.title}" بمقاسات دقيقة. أضف مفتاح Gemini من الإعدادات للفهم الكامل.`;
+          fb.className = 'ai-feedback show';
+        }
+        blueprint = parsed;
+        fillFormFromBlueprint();
+        renderBlueprint();
+        fb.textContent = summary;
+        showToast('تم تحديث المخطط بنجاح');
+      } catch (err) {
+        const fallback = normalizeBlueprint(localArabicParser(rawText, isEdit ? blueprint : null));
+        blueprint = fallback;
+        fillFormFromBlueprint();
+        renderBlueprint();
+        fb.className = 'ai-feedback show err';
+        fb.textContent = `تعذر الاتصال بـ Gemini (${err.message}). تم استخدام المحلل المحلي كبديل مؤقت.`;
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ رسم المخطط بالذكاء الاصطناعي';
+      }
+    }
+
+    async function callGeminiAI(userCommand, currentBlueprint) {
+      const model = (settings.model || 'gemini-2.5-flash').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
+
+      const systemPrompt = `You are a precision 2D CAD furniture engineer for an Arabic carpentry software.
+Convert the user's Arabic voice/text request into exact furniture JSON in centimeters.
+STRICT MATH RULES:
+- Return ONLY valid JSON matching the schema.
+- "type" MUST be one of: "wardrobe", "l_wardrobe", "kitchen", "cabinet", "table", "chair".
+- For "wardrobe", "cabinet", and "kitchen": sum(bays[i].width) MUST EXACTLY equal "width".
+- For "l_wardrobe": corner box is depth × depth. sum(bays[i].width) MUST EXACTLY equal (width - depth), and sum(baysB[i].width) MUST EXACTLY equal (widthB - depth).
+- For "kitchen": height MUST equal lowerHeight + backsplashHeight + upperHeight (standard defaults: lowerHeight=86, backsplashHeight=60, upperHeight=78, upperDepth=35, depth=60, counterThickness=4).
+- Allowed bay "type" for wardrobe/l_wardrobe/cabinet: "open", "shelves", "hanging", "double_hanging", "drawers_hanging", "drawers".
+- Allowed bay "type" for kitchen: "doors", "drawers", "sink", "oven", "tall_fridge".
+- If currentBlueprint is provided, modify only what the user asked to change.
+- Write "title", "material", and "explanation" in clear Arabic.
+
+JSON Schema:
+{
+  "explanation": "ملخص عربي قصير لما تم رسمه أو تعديله",
+  "blueprint": {
+    "type": "wardrobe",
+    "title": "خزانة ملابس",
+    "width": 300,
+    "widthB": 180,
+    "height": 240,
+    "depth": 60,
+    "lowerHeight": 86,
+    "backsplashHeight": 60,
+    "upperHeight": 78,
+    "upperDepth": 35,
+    "counterThickness": 4,
+    "boardThickness": 1.8,
+    "material": "ألواح MDF عالية الجودة",
+    "edgeBanding": "PVC",
+    "hasLed": true,
+    "softClose": true,
+    "hasPedestal": false,
+    "drawingNo": "A3-01",
+    "bays": [{ "width": 60, "type": "drawers", "shelves": 2, "drawers": 3 }],
+    "baysB": [{ "width": 60, "type": "shelves", "shelves": 5, "drawers": 0 }]
+  }
+}`;
+
+      const promptBody = currentBlueprint
+        ? `Current Blueprint JSON:\n${JSON.stringify(currentBlueprint)}\n\nUser Modification Request (Arabic):\n${userCommand}`
+        : `New Furniture Request (Arabic):\n${userCommand}`;
+
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: promptBody }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${resp.status}`);
+      }
+      const data = await resp.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+      if (!parsed.blueprint) throw new Error('استجابة غير مكتملة');
+      return parsed;
+    }
+
+    function localArabicParser(text, base) {
+      const t = text.toLowerCase();
+      let type = base ? base.type : 'wardrobe';
+      if (/مطبخ|مطابخ|kitchen/.test(t)) type = 'kitchen';
+      else if (/حرف\s*l|حرف\s*إل|حرف\s*ال|زاوية|ركنية|l-shape|corner/.test(t)) type = 'l_wardrobe';
+      else if (/كرسي|مقعد|chair/.test(t)) type = 'chair';
+      else if (/طاولة|مكتب|table|desk|تسريحة/.test(t)) type = 'table';
+      else if (/تلفاز|تلفزيون|كابينة|وحدة|بوفيه|tv|cabinet/.test(t)) type = 'cabinet';
+      else if (/خزانة|دولاب|كبت|wardrobe/.test(t)) type = 'wardrobe';
+
+      const out = base && base.type === type ? JSON.parse(JSON.stringify(base)) : { type };
+      const pick = (rx) => { const m = t.match(rx); return m ? Number(m[1]) : null; };
+
+      if (type === 'l_wardrobe') {
+        const wings = t.match(/ضلع[^\d]*(\d{3})[^\d]+(?:ضلع[^\d]*)?(\d{3})/);
+        if (wings) { out.width = Number(wings[1]); out.widthB = Number(wings[2]); }
+        else {
+          const trip = t.match(/(\d{3})\s*[x×*في]\s*(\d{3})/);
+          if (trip) { out.width = Number(trip[1]); out.widthB = Number(trip[2]); }
+        }
+      } else {
+        const w = pick(/(?:عرض|بعرض|طول|بطول|width)\s*(\d{2,3})/);
+        if (w) out.width = w;
+      }
+
+      const h = pick(/(?:ارتفاع|بارتفاع|علو|height)\s*(\d{2,3})/);
+      const d = pick(/(?:عمق|بعمق|depth)\s*(\d{2,3})/);
+      if (h) { out.height = h; out._heightEdited = true; }
+      if (d) out.depth = d;
+
+      if (!out.width && type !== 'l_wardrobe') {
+        const trip = t.match(/(\d{2,3})\s*[x×*]\s*(\d{2,3})(?:\s*[x×*]\s*(\d{2,3}))?/);
+        if (trip) {
+          out.width = Number(trip[1]);
+          if (type === 'table' || type === 'chair') { out.depth = Number(trip[2]); if (trip[3]) out.height = Number(trip[3]); }
+          else { out.height = Number(trip[2]); out._heightEdited = true; if (trip[3]) out.depth = Number(trip[3]); }
+        }
+      }
+
+      if (/مكتب/.test(t)) out.title = 'مكتب عمل';
+      else if (/طاولة\s*طعام/.test(t)) out.title = 'طاولة طعام';
+      else if (/تلفاز|تلفزيون/.test(t)) out.title = 'وحدة تلفاز';
+      else if (/كرسي/.test(t)) out.title = 'كرسي طعام';
+      else if (type === 'kitchen') out.title = 'خزانة مطبخ علوية وسفلية';
+      else if (type === 'l_wardrobe') out.title = 'خزانة ملابس حرف L';
+
+      if (/سنديان/.test(t)) out.material = 'خشب سنديان طبيعي';
+      else if (/زان/.test(t)) out.material = 'خشب زان طبيعي';
+      else if (/رخام|كوارتز/.test(t)) out.material = 'MDF مقاوم للرطوبة + سطح رخام/كوارتز';
+
+      if (/بدون\s*(?:اضاءة|إضاءة|ليد|led)/i.test(t)) out.hasLed = false;
+      else if (/اضاءة|إضاءة|ليد|led/i.test(t)) out.hasLed = true;
+
+      if (/أدراج|ادراج|جرارات/.test(t) && type === 'table') out.hasPedestal = true;
+
+      if (type === 'kitchen') {
+        const modules = [];
+        if (/ثلاجة|طويلة|براد/.test(t)) modules.push({ width: 60, type: 'tall_fridge', shelves: 3, drawers: 0 });
+        if (/أدراج|ادراج|جرارات/.test(t)) modules.push({ width: 60, type: 'drawers', shelves: 2, drawers: 3 });
+        if (/فرن|طباخ|موقد|بوتاجاز/.test(t)) modules.push({ width: 60, type: 'oven', shelves: 1, drawers: 1 });
+        if (/حوض|مغسلة|مجلى/.test(t)) modules.push({ width: 60, type: 'sink', shelves: 1, drawers: 0 });
+        modules.push({ width: 60, type: 'doors', shelves: 2, drawers: 0 });
+        out.bays = scaleArrayExact(modules, out.width || 300, 35);
+      } else if (type === 'l_wardrobe') {
+        const finalW = out.width || 240, finalWB = out.widthB || 180, finalD = out.depth || 60;
+        out.bays = defaultBaysForWidth(Math.max(40, finalW - finalD), 'wardrobe');
+        out.baysB = defaultBaysForWidth(Math.max(40, finalWB - finalD), 'wardrobe');
+      } else if (type === 'wardrobe' || type === 'cabinet') {
+        let bayCount = null;
+        if (/أربعة|اربعة|4\s*(?:أقسام|اقسام|أبواب|ابواب|ضلف)/.test(t)) bayCount = 4;
+        else if (/ثلاثة|ثلاث|3\s*(?:أقسام|اقسام|أبواب|ابواب|ضلف)/.test(t)) bayCount = 3;
+        else if (/قسمين|بابين|2\s*(?:أقسام|اقسام|أبواب|ابواب)/.test(t)) bayCount = 2;
+        else if (/خمسة|5\s*(?:أقسام|اقسام|أبواب|ابواب)/.test(t)) bayCount = 5;
+        const finalW = out.width || (type === 'cabinet' ? 220 : 300);
+        if (bayCount) {
+          const bays = Array.from({ length: bayCount }, (_, idx) => ({
+            width: Math.floor(finalW / bayCount),
+            type: (idx === 0 || idx === bayCount - 1) ? (type === 'cabinet' ? 'drawers' : 'shelves') : 'drawers_hanging',
+            shelves: type === 'cabinet' ? 2 : 4, drawers: /أدراج|ادراج/.test(t) ? 3 : 2
+          }));
+          out.bays = scaleArrayExact(bays, finalW, 25);
+        } else if (!base || base.type !== type) {
+          out.bays = defaultBaysForWidth(finalW, type);
+        }
+      }
+      return out;
+    }
+
+    /* ======================== ARCHIVE ======================== */
+    function saveCurrentProject() {
+      const copy = JSON.parse(JSON.stringify(blueprint));
+      copy.id = 'bp-' + Date.now();
+      projects.unshift({ id: copy.id, savedAt: new Date().toISOString(), data: copy });
+      if (saveJSON(PROJECTS_KEY, projects)) {
+        renderArchive();
+        showToast(`تم حفظ "${copy.title}" بنجاح`);
+      }
+    }
+
+    function renderArchive() {
+      document.getElementById('archiveCount').textContent = projects.length;
+      const q = document.getElementById('archiveSearch').value.trim().toLowerCase();
+      const list = document.getElementById('archiveList');
+      const filtered = projects.filter(p =>
+        (p.data.title || '').toLowerCase().includes(q) ||
+        `${p.data.width}×${p.data.height}`.includes(q) ||
+        (p.data.drawingNo || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        list.innerHTML = `<div class="hint" style="text-align:center; padding:24px 8px;">لا توجد مخططات محفوظة بعد. اضغط «حفظ المخطط» لتخزين تصميمك هنا.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(p => {
+        const d = p.data;
+        const dt = new Date(p.savedAt).toLocaleDateString('en-GB');
+        const dimLine = d.type === 'l_wardrobe' ? `أ:${d.width} × ب:${d.widthB} × ${d.height} سم` : `${d.width} × ${d.height} × ${d.depth} سم`;
+        return `
+          <div class="archive-card">
+            <h4>${esc(d.title)} <span style="font-size:0.74rem;color:#64748b;">(${esc(d.drawingNo)})</span></h4>
+            <div class="archive-meta">${dimLine} — ${dt}</div>
+            <div class="archive-actions">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="loadProject('${esc(p.id)}')">فتح وتعديل</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteProject('${esc(p.id)}')">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function loadProject(id) {
+      const found = projects.find(p => p.id === id);
+      if (!found) return;
+      blueprint = normalizeBlueprint(JSON.parse(JSON.stringify(found.data)));
+      fillFormFromBlueprint();
+      renderBlueprint();
+      switchTab('studio');
+      showToast(`تم فتح مخطط "${blueprint.title}"`);
+    }
+
+    function deleteProject(id) {
+      projects = projects.filter(p => p.id !== id);
+      saveJSON(PROJECTS_KEY, projects);
+      renderArchive();
+      showToast('تم حذف المخطط');
+    }
+
+    function newBlankDrawing() {
+      blueprint = normalizeBlueprint({ ...DEFAULT_BLUEPRINT, id: 'bp-' + Date.now(), drawingNo: `A3-${String(projects.length + 1).padStart(2, '0')}` });
+      fillFormFromBlueprint();
+      renderBlueprint();
+      showToast('تم تجهيز لوحة مخطط جديدة');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '' }, projects }, null, 2)], { type: 'application/json' });
+      triggerDownload(URL.createObjectURL(blob), 'khutoot-cad-backup.json');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.projects)) {
+            projects = [...parsed.projects, ...projects];
+            saveJSON(PROJECTS_KEY, projects);
+            renderArchive();
+            showToast('تم استيراد المخططات بنجاح');
+          }
+        } catch { showToast('ملف النسخة الاحتياطية غير صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ======================== EXPORT PNG & SVG ======================== */
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportSVG() {
+      const svgEl = document.getElementById('blueprintSvg').cloneNode(true);
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const data = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svgEl);
+      triggerDownload(URL.createObjectURL(new Blob([data], { type: 'image/svg+xml;charset=utf-8' })), `khutoot-${blueprint.drawingNo}-${blueprint.width}x${blueprint.height}.svg`);
+      showToast('تم تنزيل ملف SVG الهندسي');
+    }
+
+    function exportPNG() {
+      const svgEl = document.getElementById('blueprintSvg').cloneNode(true);
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svgEl.setAttribute('width', '2400');
+      svgEl.setAttribute('height', '1696');
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svgEl)], { type: 'image/svg+xml;charset=utf-8' }));
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2400; canvas.height = 1696;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => {
+          if (!blob) return showToast('فشل تصدير الصورة');
+          triggerDownload(URL.createObjectURL(blob), `khutoot-${blueprint.drawingNo}-${blueprint.width}x${blueprint.height}.png`);
+          showToast('تم تنزيل الصورة بدقة عالية 2400×1696');
+        }, 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showToast('تعذر تحويل المخطط إلى PNG — جرّب زر SVG أو الطباعة'); };
+      img.src = url;
+    }
+
+    /* ======================== SETTINGS MODAL ======================== */
+    function refreshBrandingUI() {
+      document.getElementById('topbarCompany').textContent = settings.companyName;
+      const topLogo = document.getElementById('topbarLogo');
+      topLogo.innerHTML = settings.logoDataUrl
+        ? `<img src="${esc(settings.logoDataUrl)}" alt="logo"/>`
+        : `<svg viewBox="0 0 64 64" width="38" height="38">${renderKhutootVectorLogo(32, 32, 60)}</svg>`;
+      const badge = document.getElementById('aiStatusBadge');
+      const hasKey = Boolean(settings.apiKey && settings.apiKey.trim().length > 10);
+      badge.classList.toggle('connected', hasKey);
+      document.getElementById('aiStatusText').textContent = hasKey ? 'Gemini AI متصل' : 'المحلل المحلي الذكي';
+    }
+
+    function openSettings() {
+      document.getElementById('setCompanyName').value = settings.companyName;
+      document.getElementById('setTagline').value = settings.tagline;
+      document.getElementById('setPhone').value = settings.phone || '';
+      document.getElementById('setApiKey').value = settings.apiKey || '';
+      document.getElementById('setModel').value = settings.model || 'gemini-2.5-flash';
+      document.getElementById('setVoiceLang').value = settings.voiceLang || 'ar-BH';
+      tempLogoDataUrl = settings.logoDataUrl || '';
+      updateLogoPreview();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+    function toggleKeyVis() { const inp = document.getElementById('setApiKey'); inp.type = inp.type === 'password' ? 'text' : 'password'; }
+
+    function updateLogoPreview() {
+      const box = document.getElementById('logoPreviewBox');
+      box.innerHTML = tempLogoDataUrl
+        ? `<img src="${esc(tempLogoDataUrl)}" alt="preview"/>`
+        : `<span class="hint">يُستخدم الشعار الهندسي الافتراضي لـ ${esc(document.getElementById('setCompanyName').value || 'خطوط الأثاث')}</span>`;
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 400 / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempLogoDataUrl = canvas.toDataURL('image/png');
+          updateLogoPreview();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() { tempLogoDataUrl = ''; document.getElementById('setLogoFile').value = ''; updateLogoPreview(); }
+
+    function saveSettings() {
+      settings = {
+        companyName: document.getElementById('setCompanyName').value.trim() || 'خطوط الأثاث',
+        tagline: document.getElementById('setTagline').value.trim() || 'دقة في الرسم.. أناقة في التنفيذ',
+        phone: document.getElementById('setPhone').value.trim(),
+        logoDataUrl: tempLogoDataUrl,
+        apiKey: document.getElementById('setApiKey').value.trim(),
+        model: document.getElementById('setModel').value.trim() || 'gemini-2.5-flash',
+        voiceLang: document.getElementById('setVoiceLang').value
+      };
+      saveJSON(SETTINGS_KEY, settings);
+      refreshBrandingUI();
+      renderBlueprint();
+      closeSettings();
+      showToast('تم حفظ إعدادات الشركة والذكاء الاصطناعي');
+    }
+
+    function switchTab(name) {
+      const isStudio = name === 'studio';
+      document.getElementById('tabBtnStudio').classList.toggle('active', isStudio);
+      document.getElementById('tabBtnArchive').classList.toggle('active', !isStudio);
+      document.getElementById('tabStudio').classList.toggle('active', isStudio);
+      document.getElementById('tabArchive').classList.toggle('active', !isStudio);
+    }
+
+    refreshBrandingUI();
+    fillFormFromBlueprint();
+    renderBlueprint();
+    renderArchive();
+    initSpeech();
+  </script>
+</body>
+</html>
